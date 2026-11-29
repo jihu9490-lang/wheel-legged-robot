@@ -27,18 +27,25 @@
       <freejoint name="root"/>
       <inertial pos="-0.007264 0 0.025" mass="2.3600"
                 diaginertia="0.03000 0.02500 0.03500"/>
-      <!-- 3D 打印机身外壳与电池/主控装饰 -->
-      <geom name="chassis_box" type="box" pos="0.015 0 0.032" size="0.095 0.088 0.038"
-            contype="2" conaffinity="1" rgba="0.24 0.27 0.32 0.92"/>
-      <geom name="battery_box" type="box" pos="0.065 0 0.025" size="0.035 0.065 0.025"
+      <!-- 3D 打印机身外壳（下包覆结构，完全容纳 DM4310 与辅助关节支座）与电池/主控装饰 -->
+      <geom name="chassis_box" type="box" pos="0.012 0 0.016" size="0.088 0.101 0.052"
+            contype="2" conaffinity="1" rgba="0.24 0.27 0.32 0.94"/>
+      <geom name="battery_box" type="box" pos="0.068 0 0.018" size="0.030 0.065 0.025"
             contype="0" conaffinity="0" rgba="0.12 0.12 0.14 1"/>
-      <geom name="dm_board" type="box" pos="0.010 0 0.074" size="0.042 0.032 0.004"
+      <geom name="dm_board" type="box" pos="0.008 0 0.072" size="0.042 0.032 0.004"
             contype="0" conaffinity="0" rgba="0.10 0.45 0.85 1"/>
-      <site name="imu_site" pos="0 0 0.074" size="0.008" rgba="0 1 0 1"/>
+      <site name="imu_site" pos="0 0 0.072" size="0.008" rgba="0 1 0 1"/>
 
       <!-- ==================== L 侧四连杆腿部 ==================== -->
-      <geom name="dm4310_vis_L" type="cylinder" pos="0 0.091000 0" euler="1.5707963 0 0"
-            size="0.031 0.018" contype="0" conaffinity="0" rgba="0.15 0.15 0.18 1"/>
+      <!-- 机身侧板（完全包覆 DM-J4310 电机本体并连接辅助关节 B）与输出轴法兰 -->
+      <geom name="side_plate_L" type="box" pos="0.012 0.105000 0.016" size="0.088 0.004 0.052"
+            contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
+      <geom name="dm4310_vis_L" type="cylinder" pos="0 0.090000 0" euler="1.5707963 0 0"
+            size="0.031 0.016" contype="0" conaffinity="0" rgba="0.12 0.12 0.15 1"/>
+      <geom name="dm4310_flange_L" type="cylinder" pos="0 0.110000 0" euler="1.5707963 0 0"
+            size="0.016 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
+      <geom name="aux_pivot_L" type="cylinder" pos="0.047748 0.110000 0.047748" euler="1.5707963 0 0"
+            size="0.011 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
 
       <body name="thigh_L" pos="0 0.115000 0">
         <joint name="hip_L" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>
@@ -82,8 +89,15 @@
       </body>
 
       <!-- ==================== R 侧四连杆腿部 ==================== -->
-      <geom name="dm4310_vis_R" type="cylinder" pos="0 -0.091000 0" euler="1.5707963 0 0"
-            size="0.031 0.018" contype="0" conaffinity="0" rgba="0.15 0.15 0.18 1"/>
+      <!-- 机身侧板（完全包覆 DM-J4310 电机本体并连接辅助关节 B）与输出轴法兰 -->
+      <geom name="side_plate_R" type="box" pos="0.012 -0.105000 0.016" size="0.088 0.004 0.052"
+            contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
+      <geom name="dm4310_vis_R" type="cylinder" pos="0 -0.090000 0" euler="1.5707963 0 0"
+            size="0.031 0.016" contype="0" conaffinity="0" rgba="0.12 0.12 0.15 1"/>
+      <geom name="dm4310_flange_R" type="cylinder" pos="0 -0.110000 0" euler="1.5707963 0 0"
+            size="0.016 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
+      <geom name="aux_pivot_R" type="cylinder" pos="0.047748 -0.110000 0.047748" euler="1.5707963 0 0"
+            size="0.011 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
 
       <body name="thigh_R" pos="0 -0.115000 0">
         <joint name="hip_R" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>

@@ -55,8 +55,9 @@ class WheelLeggedController:
         R_diag: Tuple[float, ...] = (15.0, 15.0),
         kp_leg: float = 600.0,
         kd_leg: float = 45.0,
-        kp_roll: float = 180.0,
-        kd_roll: float = 15.0,
+        kp_roll: float = 260.0,
+        kd_roll: float = 24.0,
+        decoupled_suspension: bool = True,
     ) -> None:
         self.params = params
         self.Q = np.diag(Q_diag)
@@ -66,6 +67,7 @@ class WheelLeggedController:
         self.kd_leg = kd_leg
         self.kp_roll = kp_roll
         self.kd_roll = kd_roll
+        self.decoupled_suspension = decoupled_suspension
 
         self.L_min = 0.15
         self.L_max = 0.25
@@ -158,8 +160,16 @@ class WheelLeggedController:
 
         # 2. 腿部 VMC 控制（弹簧阻尼 + 机身重力前馈 + Roll 水平保持）
         f_grav_half = 0.5 * self.params.M_body * self.params.g
-        F0_L = f_grav_half + self.kp_leg * (cmd.H_ref - H_L) - self.kd_leg * dH_L
-        F0_R = f_grav_half + self.kp_leg * (cmd.H_ref - H_R) - self.kd_leg * dH_R
+        if self.decoupled_suspension:
+            # 平均腿长与 Roll 轴解耦控制：高度环只约束双腿平均高度，不阻碍单侧吸振
+            H_avg = 0.5 * (H_L + H_R)
+            dH_avg = 0.5 * (dH_L + dH_R)
+            F_avg = f_grav_half + self.kp_leg * (cmd.H_ref - H_avg) - self.kd_leg * dH_avg
+            F0_L = F_avg
+            F0_R = F_avg
+        else:
+            F0_L = f_grav_half + self.kp_leg * (cmd.H_ref - H_L) - self.kd_leg * dH_L
+            F0_R = f_grav_half + self.kp_leg * (cmd.H_ref - H_R) - self.kd_leg * dH_R
 
         # Roll > 0 表示左高右低，需左腿减小推力、右腿增大推力
         F_roll = self.kp_roll * (cmd.roll_ref - state.roll) - self.kd_roll * state.droll

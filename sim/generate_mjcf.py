@@ -67,13 +67,22 @@ def build_mjcf(params: RobotParams = DEFAULT_PARAMS, theta1_init_deg: float = TH
     def leg_bodies(side: str, sign: float) -> str:
         yl = sign * y_leg
         yw_off = sign * dy_wheel
-        y_motor_vis = sign * (y_leg - 0.024)
+        y_motor_vis = sign * (y_leg - 0.025)
+        y_side_plate = sign * (y_leg - 0.010)
+        y_flange = sign * (y_leg - 0.005)
         y_m3508_vis = sign * (dy_wheel - 0.042)
         rgba_leg = "0.22 0.55 0.85 1" if side == "L" else "0.85 0.45 0.20 1"
         return f"""
       <!-- ==================== {side} 侧四连杆腿部 ==================== -->
+      <!-- 机身侧板（完全包覆 DM-J4310 电机本体并连接辅助关节 B）与输出轴法兰 -->
+      <geom name="side_plate_{side}" type="box" pos="0.012 {y_side_plate:.6f} 0.016" size="0.088 0.004 0.052"
+            contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
       <geom name="dm4310_vis_{side}" type="cylinder" pos="0 {y_motor_vis:.6f} 0" euler="1.5707963 0 0"
-            size="0.031 0.018" contype="0" conaffinity="0" rgba="0.15 0.15 0.18 1"/>
+            size="0.031 0.016" contype="0" conaffinity="0" rgba="0.12 0.12 0.15 1"/>
+      <geom name="dm4310_flange_{side}" type="cylinder" pos="0 {y_flange:.6f} 0" euler="1.5707963 0 0"
+            size="0.016 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
+      <geom name="aux_pivot_{side}" type="cylinder" pos="{Bx:.6f} {y_flange:.6f} {Bz:.6f}" euler="1.5707963 0 0"
+            size="0.011 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
 
       <body name="thigh_{side}" pos="0 {yl:.6f} 0">
         <joint name="hip_{side}" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>
@@ -145,14 +154,14 @@ def build_mjcf(params: RobotParams = DEFAULT_PARAMS, theta1_init_deg: float = TH
       <freejoint name="root"/>
       <inertial pos="{x_base_com:.6f} 0 0.025" mass="{m_base:.4f}"
                 diaginertia="{params.Jx:.5f} {params.Jp:.5f} {params.Jy:.5f}"/>
-      <!-- 3D 打印机身外壳与电池/主控装饰 -->
-      <geom name="chassis_box" type="box" pos="0.015 0 0.032" size="0.095 0.088 0.038"
-            contype="2" conaffinity="1" rgba="0.24 0.27 0.32 0.92"/>
-      <geom name="battery_box" type="box" pos="0.065 0 0.025" size="0.035 0.065 0.025"
+      <!-- 3D 打印机身外壳（下包覆结构，完全容纳 DM4310 与辅助关节支座）与电池/主控装饰 -->
+      <geom name="chassis_box" type="box" pos="0.012 0 0.016" size="0.088 0.101 0.052"
+            contype="2" conaffinity="1" rgba="0.24 0.27 0.32 0.94"/>
+      <geom name="battery_box" type="box" pos="0.068 0 0.018" size="0.030 0.065 0.025"
             contype="0" conaffinity="0" rgba="0.12 0.12 0.14 1"/>
-      <geom name="dm_board" type="box" pos="0.010 0 0.074" size="0.042 0.032 0.004"
+      <geom name="dm_board" type="box" pos="0.008 0 0.072" size="0.042 0.032 0.004"
             contype="0" conaffinity="0" rgba="0.10 0.45 0.85 1"/>
-      <site name="imu_site" pos="0 0 0.074" size="0.008" rgba="0 1 0 1"/>
+      <site name="imu_site" pos="0 0 0.072" size="0.008" rgba="0 1 0 1"/>
 {leg_bodies("L", 1.0)}
 {leg_bodies("R", -1.0)}
     </body>
