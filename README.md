@@ -11,9 +11,14 @@
 wheel-legged-robot/
 ├── control/
 │   ├── README.md
-│   └── robot_params.py             # 整机物理尺寸、四连杆几何与电机约束统一配置
+│   ├── robot_params.py             # 整机物理尺寸、四连杆几何与电机约束统一配置
+│   ├── kinematics.py               # 四连杆正运动学与垂向雅可比模块
+│   └── lqr_vmc_controller.py       # 变腿长 LQR + VMC 主动悬挂联合控制器
 ├── sim/
-│   └── README.md                   # MuJoCo 模型与闭环仿真环境（阶段 2）
+│   ├── README.md
+│   ├── generate_mjcf.py            # MJCF 四连杆闭环模型生成器（零初始约束误差）
+│   ├── wheel_legged.xml            # 生成的 MuJoCo 物理模型（含单侧减速带）
+│   └── run_sim.py                  # 16s 四阶段综合仿真与 3D 可视化入口
 ├── firmware/
 │   └── README.md                   # STM32H7 + FreeRTOS 固件（阶段 5）
 ├── scripts/
@@ -40,21 +45,27 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. 运行阶段 1 分析与设计脚本
+### 2. 运行分析脚本与 MuJoCo 闭环仿真
 
 ```powershell
-# 四连杆尺寸优化、DM-J4310 扭矩校核与 SolidWorks 参考尺寸输出
+# 阶段 1：四连杆尺寸优化、DM-J4310 扭矩校核与 SolidWorks 参考尺寸输出
 .\.venv\Scripts\python.exe scripts/01_four_bar_analysis.py
 
-# 倒立摆状态空间分析、变腿长 LQR 多项式拟合与闭环三工况仿真
+# 阶段 1：倒立摆状态空间分析、变腿长 LQR 多项式拟合与闭环三工况仿真
 .\.venv\Scripts\python.exe scripts/02_lqr_design.py
+
+# 阶段 2：MuJoCo 闭环仿真（生成波形图）
+.\.venv\Scripts\python.exe sim/run_sim.py --mode headless
+
+# 阶段 2：启动 MuJoCo 3D 交互窗口观看机器人实机级动态仿真
+.\.venv\Scripts\python.exe sim/run_sim.py --mode viewer
 ```
 
 ## 研发进度清单
 
 - [x] **阶段 1**：确定总体技术方案、四连杆构型参数（`scale=1.15`, $\theta_1 \in [34^\circ, 61^\circ]$）与 DM4310/M3508 扭矩校核
 - [x] **阶段 1**：完成 6 维状态空间建模与变腿长 LQR 3 次多项式增益调度设计（拟合误差 `0.0034%`）
-- [ ] **阶段 2**：搭建 MuJoCo 四连杆闭环仿真环境，跑通 LQR + VMC 平衡、变腿长与主动悬挂
+- [x] **阶段 2**：搭建 MuJoCo 四连杆闭环仿真环境，跑通 LQR + VMC 原地平衡、变腿长、抗冲击与单侧过减速带主动悬挂
 - [ ] **阶段 3**：完成 SolidWorks 3D 建模（机身 3D 打印 + 连杆 CNC 切割）与质量属性提取
 - [ ] **阶段 4**：将 SolidWorks 真实惯量回代仿真并更新控制参数表
 - [ ] **阶段 5**：移植 RM 全向轮步兵 FreeRTOS 框架至达妙 STM32H7，完成实机联调

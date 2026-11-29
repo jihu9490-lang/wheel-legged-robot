@@ -1,0 +1,146 @@
+<mujoco model="wheel_legged_robot">
+  <compiler angle="radian" coordinate="local" inertiafromgeom="false"/>
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="RK4"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+  </visual>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.86 0.88 0.90" rgb2="0.72 0.75 0.78"
+             width="512" height="512"/>
+    <material name="grid_mat" texture="grid" texrepeat="15 15" texuniform="true" reflectance="0.1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 -1.5 3.0" dir="0 0.4 -1" diffuse="0.9 0.9 0.9" specular="0.3 0.3 0.3"/>
+    <geom name="floor" type="plane" size="15 15 0.1" material="grid_mat"
+          contype="1" conaffinity="1" friction="1.2 0.005 0.0001"/>
+
+    <!-- 单侧弧形减速带（仅放置在左轮前进轨迹 x=1.6m, y=+0.15m，高 3.2cm） -->
+    <geom name="left_speed_bump" type="cylinder" pos="1.60 0.15 -0.768000" euler="1.5707963 0 0"
+          size="0.8000 0.10" contype="1" conaffinity="1" friction="1.2 0.005 0.0001"
+          rgba="0.90 0.35 0.15 1"/>
+
+    <body name="base_link" pos="0 0 0.270571">
+      <freejoint name="root"/>
+      <inertial pos="-0.007264 0 0.025" mass="2.3600"
+                diaginertia="0.03000 0.02500 0.03500"/>
+      <!-- 3D 打印机身外壳与电池/主控装饰 -->
+      <geom name="chassis_box" type="box" pos="0.015 0 0.032" size="0.095 0.088 0.038"
+            contype="2" conaffinity="1" rgba="0.24 0.27 0.32 0.92"/>
+      <geom name="battery_box" type="box" pos="0.065 0 0.025" size="0.035 0.065 0.025"
+            contype="0" conaffinity="0" rgba="0.12 0.12 0.14 1"/>
+      <geom name="dm_board" type="box" pos="0.010 0 0.074" size="0.042 0.032 0.004"
+            contype="0" conaffinity="0" rgba="0.10 0.45 0.85 1"/>
+      <site name="imu_site" pos="0 0 0.074" size="0.008" rgba="0 1 0 1"/>
+
+      <!-- ==================== L 侧四连杆腿部 ==================== -->
+      <geom name="dm4310_vis_L" type="cylinder" pos="0 0.091000 0" euler="1.5707963 0 0"
+            size="0.031 0.018" contype="0" conaffinity="0" rgba="0.15 0.15 0.18 1"/>
+
+      <body name="thigh_L" pos="0 0.115000 0">
+        <joint name="hip_L" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>
+        <inertial pos="0.046817 0 -0.051996" mass="0.0400" diaginertia="1.2e-4 1.2e-4 1.2e-4"/>
+        <geom name="thigh_geom_L" type="capsule" fromto="0 0 0 0.093635 0 -0.103992"
+              size="0.009" contype="0" conaffinity="0" rgba="0.22 0.55 0.85 1"/>
+
+        <body name="shank_L" pos="0.093635 0 -0.103992">
+          <joint name="knee_L" type="hinge" axis="0 1 0" damping="0.05"/>
+          <inertial pos="-0.035704 0 -0.038125" mass="0.0500"
+                    diaginertia="2.0e-4 2.0e-4 2.0e-4"/>
+          <geom name="shank_geom_L" type="capsule"
+                fromto="-0.094660 0 -0.101079 0.023253 0 0.024830"
+                size="0.009" contype="0" conaffinity="0" rgba="0.22 0.55 0.85 1"/>
+          <geom name="m3508_vis_L" type="cylinder"
+                pos="-0.094660 -0.017000 -0.101079" euler="1.5707963 0 0"
+                size="0.028 0.032" contype="0" conaffinity="0" rgba="0.25 0.25 0.28 1"/>
+          <site name="e_shank_L" pos="0.023253 0 0.024830" size="0.007" rgba="0.1 0.9 0.1 1"/>
+
+          <body name="wheel_L" pos="-0.094660 0.025000 -0.101079">
+            <joint name="wheel_L" type="hinge" axis="0 1 0" damping="0.01"/>
+            <inertial pos="0 0 0" mass="0.7000"
+                      diaginertia="0.000887 0.001479 0.000887"/>
+            <geom name="wheel_geom_L" type="cylinder" euler="1.5707963 0 0"
+                  size="0.065000 0.018" contype="1" conaffinity="1"
+                  friction="1.2 0.005 0.0001" rgba="0.16 0.16 0.18 1"/>
+            <geom name="wheel_spoke1_L" type="box" size="0.050 0.020 0.006"
+                  contype="0" conaffinity="0" rgba="0.90 0.78 0.20 1"/>
+            <geom name="wheel_spoke2_L" type="box" size="0.006 0.020 0.050"
+                  contype="0" conaffinity="0" rgba="0.90 0.78 0.20 1"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="aux_L" pos="0.047748 0.115000 0.047748">
+        <joint name="aux_L" type="hinge" axis="0 1 0" damping="0.05"/>
+        <inertial pos="0.034570 0 -0.063455" mass="0.0300" diaginertia="1.0e-4 1.0e-4 1.0e-4"/>
+        <geom name="aux_geom_L" type="capsule" fromto="0 0 0 0.069140 0 -0.126910"
+              size="0.008" contype="0" conaffinity="0" rgba="0.65 0.65 0.70 1"/>
+        <site name="e_aux_L" pos="0.069140 0 -0.126910" size="0.007" rgba="0.9 0.1 0.1 1"/>
+      </body>
+
+      <!-- ==================== R 侧四连杆腿部 ==================== -->
+      <geom name="dm4310_vis_R" type="cylinder" pos="0 -0.091000 0" euler="1.5707963 0 0"
+            size="0.031 0.018" contype="0" conaffinity="0" rgba="0.15 0.15 0.18 1"/>
+
+      <body name="thigh_R" pos="0 -0.115000 0">
+        <joint name="hip_R" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>
+        <inertial pos="0.046817 0 -0.051996" mass="0.0400" diaginertia="1.2e-4 1.2e-4 1.2e-4"/>
+        <geom name="thigh_geom_R" type="capsule" fromto="0 0 0 0.093635 0 -0.103992"
+              size="0.009" contype="0" conaffinity="0" rgba="0.85 0.45 0.20 1"/>
+
+        <body name="shank_R" pos="0.093635 0 -0.103992">
+          <joint name="knee_R" type="hinge" axis="0 1 0" damping="0.05"/>
+          <inertial pos="-0.035704 0 -0.038125" mass="0.0500"
+                    diaginertia="2.0e-4 2.0e-4 2.0e-4"/>
+          <geom name="shank_geom_R" type="capsule"
+                fromto="-0.094660 0 -0.101079 0.023253 0 0.024830"
+                size="0.009" contype="0" conaffinity="0" rgba="0.85 0.45 0.20 1"/>
+          <geom name="m3508_vis_R" type="cylinder"
+                pos="-0.094660 0.017000 -0.101079" euler="1.5707963 0 0"
+                size="0.028 0.032" contype="0" conaffinity="0" rgba="0.25 0.25 0.28 1"/>
+          <site name="e_shank_R" pos="0.023253 0 0.024830" size="0.007" rgba="0.1 0.9 0.1 1"/>
+
+          <body name="wheel_R" pos="-0.094660 -0.025000 -0.101079">
+            <joint name="wheel_R" type="hinge" axis="0 1 0" damping="0.01"/>
+            <inertial pos="0 0 0" mass="0.7000"
+                      diaginertia="0.000887 0.001479 0.000887"/>
+            <geom name="wheel_geom_R" type="cylinder" euler="1.5707963 0 0"
+                  size="0.065000 0.018" contype="1" conaffinity="1"
+                  friction="1.2 0.005 0.0001" rgba="0.16 0.16 0.18 1"/>
+            <geom name="wheel_spoke1_R" type="box" size="0.050 0.020 0.006"
+                  contype="0" conaffinity="0" rgba="0.90 0.78 0.20 1"/>
+            <geom name="wheel_spoke2_R" type="box" size="0.006 0.020 0.050"
+                  contype="0" conaffinity="0" rgba="0.90 0.78 0.20 1"/>
+          </body>
+        </body>
+      </body>
+
+      <body name="aux_R" pos="0.047748 -0.115000 0.047748">
+        <joint name="aux_R" type="hinge" axis="0 1 0" damping="0.05"/>
+        <inertial pos="0.034570 0 -0.063455" mass="0.0300" diaginertia="1.0e-4 1.0e-4 1.0e-4"/>
+        <geom name="aux_geom_R" type="capsule" fromto="0 0 0 0.069140 0 -0.126910"
+              size="0.008" contype="0" conaffinity="0" rgba="0.65 0.65 0.70 1"/>
+        <site name="e_aux_R" pos="0.069140 0 -0.126910" size="0.007" rgba="0.9 0.1 0.1 1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <connect name="loop_L" site1="e_shank_L" site2="e_aux_L" solref="0.002 1" solimp="0.95 0.99 0.001"/>
+    <connect name="loop_R" site1="e_shank_R" site2="e_aux_R" solref="0.002 1" solimp="0.95 0.99 0.001"/>
+  </equality>
+
+  <actuator>
+    <motor name="wheel_L_motor" joint="wheel_L" gear="1" ctrllimited="true"
+           ctrlrange="-4.50 4.50"/>
+    <motor name="wheel_R_motor" joint="wheel_R" gear="1" ctrllimited="true"
+           ctrlrange="-4.50 4.50"/>
+    <motor name="hip_L_motor" joint="hip_L" gear="1" ctrllimited="true"
+           ctrlrange="-9.00 9.00"/>
+    <motor name="hip_R_motor" joint="hip_R" gear="1" ctrllimited="true"
+           ctrlrange="-9.00 9.00"/>
+  </actuator>
+</mujoco>
