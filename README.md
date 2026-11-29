@@ -20,6 +20,9 @@ wheel-legged-robot/
 │   ├── generate_mjcf.py            # MJCF 四连杆闭环模型生成器（含电机包覆与质心配平）
 │   ├── wheel_legged.xml            # 生成的 MuJoCo 物理模型（含单侧减速带）
 │   └── run_sim.py                  # 16s 四阶段综合仿真与 3D 可视化入口
+├── cad/
+│   ├── README.md                   # SolidWorks CAD 目录说明
+│   └── dxf/                        # 4 套连杆与侧板 R12 DXF 草图（可直接导入 SW / CNC 切割）
 ├── firmware/
 │   └── README.md                   # STM32H7 + FreeRTOS 固件（阶段 5）
 ├── scripts/
@@ -27,10 +30,12 @@ wheel-legged-robot/
 │   ├── 01_four_bar_analysis.py     # 四连杆运动学、雅可比与 DM4310 扭矩校核
 │   ├── 02_lqr_design.py            # 状态空间可控性分析、变腿长 LQR 拟合与三工况仿真
 │   ├── 03_mpc_vs_lqr_mujoco.py     # MPC vs LQR 抗饱和 & 解耦悬挂对比实验
-│   └── 04_jump_simulation.py       # MuJoCo 原地跳跃越障闭环仿真
+│   ├── 04_jump_simulation.py       # MuJoCo 原地跳跃越障闭环仿真
+│   └── 05_generate_cad_dxf.py      # 参数化生成 SolidWorks DXF 蓝图包
 ├── docs/
 │   ├── README.md
 │   ├── 01_overall_design_plan.md   # 毕业设计总体技术方案、避坑清单与 SW 指南
+│   ├── 02_solidworks_modeling_guide.md # SolidWorks 零基础 6 步实操手册与采购 BOM
 │   └── figures/                    # 自动生成的仿真与设计验证高清图表
 ├── requirements.txt
 └── README.md
