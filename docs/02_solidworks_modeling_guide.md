@@ -10,9 +10,9 @@
 
 | 器件名称 | 关键机械接口与避坑提示 | 官方 3D 模型获取途径 |
 | :--- | :--- | :--- |
-| **大疆 M3508 + C620** | 外径 $\varnothing 42\text{ mm}$，总长约 $98\text{ mm}$，输出轴 $\varnothing 10\text{ mm}$ D 型轴；前端 **4×M4 安装孔深度仅 $10\text{ mm}$**（⚠️ **严禁拧入过长螺丝顶坏行星内齿圈**） | 大疆 RoboMaster 官网下载，或直接从你全向轮步兵机械工程中导出 `.STEP` |
-| **达妙 DM-J4310-2EC** | 外形 $\varnothing 57\text{ mm} \times 46\text{ mm}$，重约 $300\text{ g}$；M3 固定孔（参考 PCD $38\text{ mm}$，**务必以导入官方 STEP 实测为准**） | 找达妙官方店铺客服/资料包或 GitHub `dmBots/DM-J4310-2EC` 下载 `.STEP` |
-| **达妙 STM32H7 开发板 (DM-MC02)** | 含 CANFD、UART、USB-C、XT30 接口方位，必须对照 STEP 避让出线孔 | 官方开源 Gitee 仓库 [`kit-miao/dm-mc02`](https://gitee.com/kit-miao/dm-mc02) 的 `3D模型/` 目录 |
+| **大疆 M3508 + C620** | 外径 $\varnothing 42\text{ mm}$，总长约 $98\text{ mm}$，输出轴 $\varnothing 10\text{ mm}$ D 型轴；前端实测 **4×M4 安装孔 PCD = $\varnothing 35.0\text{ mm}$**（中心避让 $\varnothing 23.0\text{ mm}$），**螺孔深度仅 $10\text{ mm}$**（⚠️ **严禁拧入过长螺丝顶坏行星内齿圈**） | ✅ 已放入 `cad/step/`（`RoboMaster M3508直流无刷减速电.stp`） |
+| **达妙 DM-J4310-2EC (V1.1)** | 外形 $\varnothing 57\text{ mm} \times 45.5\text{ mm}$，重约 $300\text{ g}$；实测**输出法兰 6×M3 on PCD $\varnothing 27.0\text{ mm}$**（外径 $\varnothing 35\text{ mm}$），**前端面定子固定 6×M3 on PCD $\varnothing 50.0\text{ mm}$** | ✅ 已放入 `cad/step/`（`DM-J4310-2EC-V1.1_3d_20260228_1.stp`） |
+| **达妙 STM32H7 开发板 (DM-MC02)** | 含 CANFD、UART、USB-C、XT30 接口方位，需对照 STEP 避让出线孔 | ✅ 已放入 `cad/step/`（`CtrBoard-H7_V1.0-240112A.step`） |
 | **6S LiPo 航模电池** | 如格氏 6S 1300~1800mAh（量一下手里电池长宽高，自己拉伸一个长方体占位块即可） | 按实测外形自建简单长方体 |
 
 ---
@@ -24,9 +24,9 @@
 | 零件名称 | 对应文件 | 推荐材料与工艺 | 数量 | 说明 |
 | :--- | :--- | :--- | :---: | :--- |
 | **主动臂 $AD$ ($L_2=140.0\text{ mm}$)** | `cad/dxf/01_thigh_L2_140mm.dxf` | **3mm 碳纤维板或黑色 FR4 玻纤板**（CNC 切割） | 4 片 | 每侧腿 2 片，呈三明治夹芯 |
-| **小腿杆 $CE$ ($L_1=138.5, L_{23}=34.0\text{ mm}$)** | `cad/dxf/02_shank_CE_172.5mm.dxf` | **3mm 碳纤维板或黑色 FR4 玻纤板**（CNC 切割） | 4 片 | 对照 M3508 STEP 在 $C$ 端补切 4×M4 孔 |
+| **小腿杆 $CE$ ($L_1=138.5, L_{23}=34.0\text{ mm}$)** | `cad/dxf/02_shank_CE_172.5mm.dxf` | **3mm 碳纤维板或黑色 FR4 玻纤板**（CNC 切割） | 4 片 | 已含 M3508 前端 4×M4（PCD 35mm）安装孔 |
 | **辅助臂 $BE$ ($L_3=144.5\text{ mm}$)** | `cad/dxf/03_aux_link_L3_144.5mm.dxf` | **3mm 碳纤维板或黑色 FR4 玻纤板**（CNC 切割） | 4 片 | 每侧腿 2 片，夹在 $B$ 和 $E$ 铰点 |
-| **机身下包覆侧板** | `cad/dxf/04_chassis_side_plate.dxf` | **3mm 碳板/玻纤板**（或直接并入 3D 打印机身侧壁） | 2 片 | 对照 DM4310 STEP 补切电机安装孔 |
+| **机身下包覆侧板** | `cad/dxf/04_chassis_side_plate.dxf` | **3mm 碳板/玻纤板**（或直接并入 3D 打印机身侧壁） | 2 片 | 已含 DM4310 前端定子 6×M3（PCD 50mm）固定孔 |
 | **上层机身箱体** | 在 SW 中根据电池/主板自建 | **3D 打印（PETG 或 PLA-CF 碳纤增强）** | 1 套 | 壁厚 $\ge 3.0\text{ mm}$，填充率 $\ge 40\%$，6 墙 |
 
 ### 2.2 机械标准件采购清单（淘宝五金/航模店一站配齐）
@@ -54,13 +54,10 @@
 4. 选中草图，点击顶部 **`特征` → `拉伸凸台/基体`**，方向一深度设为 **`3.0 mm`**，确认生成 `01_thigh.SLDPRT`。
 5. 同理操作完成 `02_shank.SLDPRT`、`03_aux_link.SLDPRT`、`04_side_plate.SLDPRT`。
 
-### 第 2 步：对照官方 STEP 精准补齐电机安装螺孔
+### 第 2 步：导入官方 STEP 并用装配体复核孔位（防万一）
 
-1. 将下载的 `M3508.STEP`、`DM-J4310.STEP`、`DM-MC02.STEP` 直接拖进 SolidWorks 保存为 `.SLDPRT`。
-2. **用 `测量` 工具（评估 → 测量）量一下官方模型的安装孔分布圆直径和螺纹孔径**：
-   - **M3508** 端面 4×M4 孔补切到 `02_shank` 的 $C$ 端；
-   - **DM-J4310** 后端固定孔补切到 `04_side_plate` 的 $A$ 端，输出法兰 M3 孔复核 `01_thigh` 的 $A$ 端。
-   - 💡 **防错技巧**：也可以先在装配体里把电机和连杆用“同心”对齐，再在装配体里“编辑零件”直接用**“转换实体引用”**把电机孔位投影到连杆草图上拉伸切除，**100% 绝对对准**！
+1. 将 `cad/step/` 中的 `RoboMaster M3508直流无刷减速电.stp`、`DM-J4310-2EC-V1.1_3d_20260228_1.stp`、`CtrBoard-H7_V1.0-240112A.step` 直接拖进 SolidWorks 另存为 `.SLDPRT` / `.SLDASM`。
+2. **说明**：DXF 草图已根据你的官方 STEP 实测写入 **DM4310 输出法兰 6×M3 (PCD 27mm)**、**DM4310 前端定子 6×M3 (PCD 50mm)** 与 **M3508 前端 4×M4 (PCD 35mm)** 安装孔；装配时只需将电机与零件做 `同心` + `重合` 配合，肉眼或 `干涉检查` 核对一次螺丝孔对齐即可（注意若内侧板与外侧板安装方式不同，可用“转换实体引用”随时调整）。
 
 ### 第 3 步：建立单腿“三明治夹芯”子装配体
 

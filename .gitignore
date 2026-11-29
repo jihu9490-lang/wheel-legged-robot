@@ -74,3 +74,13 @@ outputs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# CAD large binary files (keep DXF blueprints tracked)
+cad/step/*.step
+cad/step/*.STEP
+cad/step/*.stp
+cad/step/*.STP
+cad/sw_project/
+*.SLDPRT
+*.SLDASM
+*.SLDDRW

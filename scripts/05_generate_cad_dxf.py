@@ -137,18 +137,19 @@ def build_thigh_dxf() -> DxfR12Writer:
     """1. 主动臂 AD (L2 = 140.0 mm)。"""
     d = DxfR12Writer()
     L2 = 140.0
-    # 外轮廓：A端半径 23mm（容纳 PCD 38mm 法兰孔），D端半径 14mm
-    d.add_tapered_capsule(0.0, 0.0, 23.0, L2, 0.0, 14.0, layer="OUTLINE")
-    # A 端：中心止口定位孔 Ø20mm + 4×M3 过孔 Ø3.2mm (PCD 38mm, 请与官方STEP核对)
-    d.add_circle(0.0, 0.0, 10.0, layer="HOLES")
-    pcd_r = 19.0
-    for deg in (45.0, 135.0, 225.0, 315.0):
+    # 外轮廓：A端半径 19.5mm（容纳 PCD 27.0mm 输出法兰），D端半径 14mm
+    d.add_tapered_capsule(0.0, 0.0, 19.5, L2, 0.0, 14.0, layer="OUTLINE")
+    # A 端：DM-J4310-2EC V1.1 实测输出法兰中心孔 Ø16.0mm + 6×M3 过孔 Ø3.2mm (PCD 27.0mm)
+    d.add_circle(0.0, 0.0, 8.0, layer="HOLES")
+    d.add_circle(0.0, 0.0, 17.5, layer="REFERENCE")  # 输出法兰外径 Ø35.0mm 参考
+    pcd_r = 13.5
+    for deg in (0.0, 60.0, 120.0, 180.0, 240.0, 300.0):
         rad = math.radians(deg)
         d.add_circle(pcd_r * math.cos(rad), pcd_r * math.sin(rad), 1.6, layer="HOLES")
     # D 端：F686ZZ 法兰轴承孔 Ø13.0mm
     d.add_circle(L2, 0.0, 6.5, layer="HOLES")
     # 中间轻量化减重槽
-    d.add_tapered_capsule(36.0, 0.0, 6.5, 114.0, 0.0, 5.0, layer="HOLES")
+    d.add_tapered_capsule(30.0, 0.0, 6.5, 114.0, 0.0, 5.0, layer="HOLES")
     return d
 
 
@@ -156,10 +157,13 @@ def build_shank_dxf() -> DxfR12Writer:
     """2. 小腿杆 CE (L1 = 138.5 mm, L23 = 34.0 mm, 总长 172.5 mm)。"""
     d = DxfR12Writer()
     L1, L_total = 138.5, 172.5
-    # 外轮廓：C端半径 23mm（匹配 M3508 Ø42mm 端面），E端半径 14mm
+    # 外轮廓：C端半径 23mm（匹配 M3508 Ø42.0mm 端面），E端半径 14mm
     d.add_tapered_capsule(0.0, 0.0, 23.0, L_total, 0.0, 14.0, layer="OUTLINE")
-    # C 端：M3508 轴端避让孔 Ø16mm + 参考电机轮廓 Ø42mm
-    d.add_circle(0.0, 0.0, 8.0, layer="HOLES")
+    # C 端：M3508 实测止口避让孔 Ø23.0mm + 4×M4 过孔 Ø4.2mm (PCD 35.0mm) + 参考外形 Ø42mm
+    d.add_circle(0.0, 0.0, 11.5, layer="HOLES")
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        rad = math.radians(deg)
+        d.add_circle(17.5 * math.cos(rad), 17.5 * math.sin(rad), 2.1, layer="HOLES")
     d.add_circle(0.0, 0.0, 21.0, layer="REFERENCE")
     # D 点与 E 点：F686ZZ 轴承孔 Ø13.0mm
     d.add_circle(L1, 0.0, 6.5, layer="HOLES")
@@ -184,9 +188,12 @@ def build_side_plate_dxf() -> DxfR12Writer:
     """4. 机身下包覆侧板（A=(0,0), B=(47.73, 47.73) mm）。"""
     d = DxfR12Writer()
     d.add_rounded_rect(-85.0, 95.0, -40.0, 72.0, r=12.0, layer="OUTLINE")
-    # 髋关节 A=(0,0)：穿轴避让孔 Ø26mm + DM-J4310 外径参考圈 Ø57mm
-    d.add_circle(0.0, 0.0, 13.0, layer="HOLES")
-    d.add_circle(0.0, 0.0, 28.5, layer="REFERENCE")
+    # 髋关节 A=(0,0)：DM-J4310-2EC V1.1 实测输出法兰避让孔 Ø37.0mm + 6×M3 固定孔 Ø3.2mm (PCD 50.0mm)
+    d.add_circle(0.0, 0.0, 18.5, layer="HOLES")
+    for deg in (30.0, 90.0, 150.0, 210.0, 270.0, 330.0):
+        rad = math.radians(deg)
+        d.add_circle(25.0 * math.cos(rad), 25.0 * math.sin(rad), 1.6, layer="HOLES")
+    d.add_circle(0.0, 0.0, 28.5, layer="REFERENCE")  # 电机外径 Ø57.0mm 参考
     # 辅助关节 B=(47.73, 47.73)：F686ZZ 轴承孔 Ø13.0mm
     bx = 67.5 * math.cos(math.radians(45.0))
     by = 67.5 * math.sin(math.radians(45.0))
@@ -240,13 +247,13 @@ def main() -> None:
             "01_thigh_L2_140mm.dxf",
             build_thigh_dxf(),
             "1) 主动臂 AD (L2 = 140.0 mm)",
-            "建议 3mm 碳板/玻纤板 × 4片 (三明治夹芯) | D端 Ø13 轴承孔",
+            "已写入 DM4310 输出法兰 6×M3 (PCD 27mm) | D端 Ø13 轴承孔",
         ),
         (
             "02_shank_CE_172.5mm.dxf",
             build_shank_dxf(),
             "2) 小腿杆 CE (L1 = 138.5, L23 = 34.0 mm)",
-            "建议 3mm 碳板/玻纤板 × 4片 | 虚线为 M3508 Ø42mm 参考",
+            "已写入 M3508 前端 4×M4 (PCD 35mm, Ø23止口) | D/E端 Ø13",
         ),
         (
             "03_aux_link_L3_144.5mm.dxf",
@@ -258,7 +265,7 @@ def main() -> None:
             "04_chassis_side_plate.dxf",
             build_side_plate_dxf(),
             "4) 机身下包覆侧板 (L4 = 67.5 mm, 45°)",
-            "虚线为 DM4310 Ø57mm 参考 | B=(47.73, 47.73) mm",
+            "已写入 DM4310 定子 6×M3 (PCD 50mm, Ø37穿孔) | B=(47.73, 47.73)",
         ),
     ]
 
