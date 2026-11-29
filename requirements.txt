@@ -1,0 +1,9 @@
+# 基础科学计算与绘图
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+
+# 仿真环境（按需取消注释或安装）
+# mujoco>=3.0.0
+# pybullet>=3.2.5
+# gymnasium>=0.29.0
