@@ -86,8 +86,8 @@ def verify_clearances() -> Dict[str, float]:
     clearances = {
         "1. DM4310 顶至上层平台底 (mm)": DECK_Y0 - DM4310_OUTER_R,
         "2. DM4310 底至箱体底板顶 (mm)": (-DM4310_OUTER_R) - (Y_MIN + FLOOR_THICK),
-        "3. DM4310 后端至电池隔板外壁 (mm)": (Z_HALF - DM4310_DEPTH_Z) - (BAT_INNER_HALF_Z + BAT_WALL_THICK),
-        "4a. 电池仓净宽余量 (mm)": 2.0 * BAT_INNER_HALF_Z - BAT_WID,
+        "3. DM4310 后端至电池限位框/加强筋外壁 (mm)": (Z_HALF - DM4310_DEPTH_Z) - (BAT_INNER_HALF_Z + BAT_WALL_THICK),
+        "4a. 电池仓与抽拉通道净宽余量 (mm)": 2.0 * BAT_INNER_HALF_Z - BAT_WID,
         "4b. 电池仓净长余量 (mm)": (BAT_X1 - BAT_X0) - BAT_LEN,
         "5a. 电池抽拉窗净高余量 (mm)": (BAT_WIN_Y1 - BAT_WIN_Y0) - BAT_H,
         "5b. 电池抽拉窗下沿至下铝柱管顶 (mm)": BAT_WIN_Y0 - (-26.0 + PILLAR_BOSS_R),
@@ -190,12 +190,18 @@ def build_chassis_brep(step_path: Path, stl_path: Path) -> Tuple[float, np.ndarr
     additions.append(add_box(X_MIN + WALL_FB - 0.5, -72.0, 58.0 - PILLAR_BOSS_R, 66.5, -Z_HALF, Z_HALF))
     additions.append(add_box(82.0, X_MAX - WALL_FB + 0.5, 58.0 - PILLAR_BOSS_R, 66.5, -Z_HALF, Z_HALF))
 
-    # 2.2 电池仓左右纵向承重隔板（|Z| ∈ [35, 39]，与底板/前后壁/上层平台全连通）
+    # 2.2 底部 12mm 低矮电池左右限位卡框 + 上层平台底部 8mm 纵向加强筋（彻底打通下层空间）
     for sign in (-1.0, 1.0):
         z_in = sign * BAT_INNER_HALF_Z
         z_out = sign * (BAT_INNER_HALF_Z + BAT_WALL_THICK)
+        z_lo, z_hi = min(z_in, z_out), max(z_in, z_out)
+        # 底部 12mm 低限位挡边（与前后挡坎围成闭合电池底座，防止电池侧滑撞电机）
         additions.append(
-            add_box(X_MIN + WALL_FB - 0.5, X_MAX - WALL_FB + 0.5, Y_MIN + FLOOR_THICK - 0.5, DECK_Y0 + 0.5, min(z_in, z_out), max(z_in, z_out))
+            add_box(BAT_X0 - 4.0, BAT_X1 + 4.0, Y_MIN + FLOOR_THICK - 0.5, Y_MIN + FLOOR_THICK + 12.0, z_lo, z_hi)
+        )
+        # 上层平台底面 8mm 高纵向加强筋（大幅提高抗弯刚度且保持 |Z|>=35 不阻挡电池上提抽拉）
+        additions.append(
+            add_box(X_MIN + WALL_FB - 0.5, X_MAX - WALL_FB + 0.5, DECK_Y0 - 8.0, DECK_Y0 + 0.5, z_lo, z_hi)
         )
 
     # 2.3 电池前后防窜动挡坎（高 10mm，净长 78mm > 75mm，中间留 24mm 线束槽）
@@ -238,16 +244,7 @@ def build_chassis_brep(step_path: Path, stl_path: Path) -> Tuple[float, np.ndarr
     cuts.append(add_box(X_MIN - 2.0, X_MIN + WALL_FB + 2.0, BAT_WIN_Y0, BAT_WIN_Y1, -BAT_WIN_Z_HALF, BAT_WIN_Z_HALF))
     cuts.append(add_box(X_MAX - WALL_FB - 2.0, X_MAX + 2.0, BAT_WIN_Y0, BAT_WIN_Y1, -BAT_WIN_Z_HALF, BAT_WIN_Z_HALF))
 
-    # 3.4 纵向电池仓承重隔板（|Z| ∈ [35, 39]）轻量化与理线拱窗
-    for sign in (-1.0, 1.0):
-        z0 = sign * (BAT_INNER_HALF_Z - 1.0)
-        z1 = sign * (BAT_INNER_HALF_Z + BAT_WALL_THICK + 1.0)
-        z_lo, z_hi = min(z0, z1), max(z0, z1)
-        cuts.append(add_box(-68.0, -50.0, -16.0, 24.0, z_lo, z_hi))   # 后理线窗
-        cuts.append(add_box(42.0, 70.0, -16.0, 24.0, z_lo, z_hi))     # 前理线窗
-        cuts.append(add_box(-34.0, 22.0, 13.0, 26.0, z_lo, z_hi))     # 电池上方散热/DM4310穿线窗
-
-    # 3.5 底板电池魔术贴绑带双通道槽
+    # 3.4 底板电池魔术贴绑带双通道槽（原整高隔板已拆，下层全面打通）
     for bx0, bx1 in [(-28.0, -14.0), (4.0, 18.0)]:
         for sign in (-1.0, 1.0):
             z0, z1 = sign * 29.0, sign * 34.0
@@ -405,11 +402,12 @@ def render_engineering_preview(fig_path: Path, vol_mm3: float, tris: np.ndarray)
     for sign, lbl in [(-1, "5mm FR4 玻纤侧板（直接充当左右壁）"), (1, None)]:
         z0 = -95.0 if sign < 0 else 90.0
         ax3.add_patch(patches.Rectangle((z0, Y_MIN), 5.0, 112.0, fc="#34495e", alpha=0.65, ec="black", label=lbl))
-    # 无左右塑料侧壁，仅底板 + 纵向隔板 + 全宽上层平台
+    # 无左右塑料侧壁与整高隔板：底板 + 12mm低限位框 + 全宽上层平台 + 8mm加强筋
     ax3.add_patch(patches.Rectangle((-90.0, Y_MIN), 180.0, 5.0, fc="#bdc3c7", ec="#2c3e50", lw=1.2))
     for z0 in (-39.0, 35.0):
-        ax3.add_patch(patches.Rectangle((z0, -35.0), 4.0, 67.0, fc="#95a5a6", ec="#2c3e50", lw=1.2))
-    ax3.add_patch(patches.Rectangle((-90.0, DECK_Y0), 180.0, 4.0, fc="#bdc3c7", ec="#2c3e50", lw=1.2, label="3D打印中框截面 (省掉两侧壁)"))
+        ax3.add_patch(patches.Rectangle((z0, -35.0), 4.0, 12.0, fc="#95a5a6", ec="#2c3e50", lw=1.2))
+        ax3.add_patch(patches.Rectangle((z0, DECK_Y0 - 8.0), 4.0, 8.0, fc="#95a5a6", ec="#2c3e50", lw=1.2))
+    ax3.add_patch(patches.Rectangle((-90.0, DECK_Y0), 180.0, 4.0, fc="#bdc3c7", ec="#2c3e50", lw=1.2, label="3D打印中框截面 (带12mm卡框+8mm加强筋)"))
     for sign, lbl in [(-1, "DM4310 (长45.5mm)"), (1, None)]:
         z0 = -90.0 if sign < 0 else 44.5
         ax3.add_patch(patches.Rectangle((z0, -28.5), 45.5, 57.0, fc="#3498db", alpha=0.40, ec="#2980b9", lw=1.5, label=lbl))
