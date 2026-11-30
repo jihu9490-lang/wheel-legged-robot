@@ -247,25 +247,25 @@ def main() -> None:
             "01_thigh_L2_140mm.dxf",
             build_thigh_dxf(),
             "1) 主动臂 AD (L2 = 140.0 mm)",
-            "已写入 DM4310 输出法兰 6×M3 (PCD 27mm) | D端 Ø13 轴承孔",
+            "5mm 3K 碳纤维板 × 2片 | DM4310 法兰 6×M3 (PCD 27mm) | D端 Ø13",
         ),
         (
             "02_shank_CE_172.5mm.dxf",
             build_shank_dxf(),
             "2) 小腿杆 CE (L1 = 138.5, L23 = 34.0 mm)",
-            "已写入 M3508 前端 4×M4 (PCD 35mm, Ø23止口) | D/E端 Ø13",
+            "5mm 3K 碳纤维板 × 2片 | M3508 4×M4 (PCD 35mm) | D/E端 Ø13",
         ),
         (
             "03_aux_link_L3_144.5mm.dxf",
             build_aux_link_dxf(),
             "3) 辅助臂 BE (L3 = 144.5 mm)",
-            "建议 3mm 碳板/玻纤板 × 4片 | 两端 Ø13 F686ZZ 轴承孔",
+            "5mm 3K 碳纤维板 × 2片 | 两端 Ø13 F686ZZ (5mm宽齐平)",
         ),
         (
             "04_chassis_side_plate.dxf",
             build_side_plate_dxf(),
             "4) 机身下包覆侧板 (L4 = 67.5 mm, 45°)",
-            "已写入 DM4310 定子 6×M3 (PCD 50mm, Ø37穿孔) | B=(47.73, 47.73)",
+            "5mm 3K 碳纤维板 × 2片 | DM4310 定子 6×M3 (PCD 50mm) | B=(47.73,47.73)",
         ),
     ]
 
