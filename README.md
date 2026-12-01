@@ -2,7 +2,7 @@
 
 本项目用于**四连杆双足轮腿式机器人**毕业设计的总体方案设计、机构参数优化、动力学建模、MuJoCo 物理仿真、STM32H7 实机部署以及论文实验分析。
 
-- **核心硬件配置**：2× 达妙 DM-J4310（髋关节） + 2× 大疆 M3508 / C620（轮毂驱动） + 达妙 STM32H7 开发板（板载 BMI088） + 3D 打印机身 + CNC 玻纤/碳板四连杆
+- **核心硬件配置**：2× 达妙 DM-J4310 V1.2（髋关节） + 2× 大疆 M3508/C620 + 新版 $\varnothing 100\text{ mm}$ 轮/高强铝联轴器 + 达妙 CtrBoard-H7 + 3D 打印中框 + CNC 5mm 实心碳板/FR4 侧板 + B1 铝座与全自润滑衬套
 - **控制算法路线**：变腿长增益调度 LQR + 解耦 VMC 主动悬挂（保底），线性 MPC 约束控制与原地跳跃（进阶）
 
 ## 目录结构
@@ -21,8 +21,10 @@ wheel-legged-robot/
 │   ├── wheel_legged.xml            # 生成的 MuJoCo 物理模型（含单侧减速带）
 │   └── run_sim.py                  # 16s 四阶段综合仿真与 3D 可视化入口
 ├── cad/
-│   ├── README.md                   # SolidWorks CAD 目录说明
-│   └── dxf/                        # 4 套连杆与侧板 R12 DXF 草图（可直接导入 SW / CNC 切割）
+│   ├── README.md                   # SolidWorks CAD 与加工目录说明
+│   ├── dxf/                        # 最终加工 R12 DXF 图纸 (01~04 + 07 背板)
+│   ├── b1_housing/                 # B1 6061 铝座与 304 背板 .step 实体
+│   └── chassis/                    # 3D 打印左右敞开轻量化中框 .step / .stl
 ├── firmware/
 │   └── README.md                   # STM32H7 + FreeRTOS 固件（阶段 5）
 ├── scripts/
@@ -31,11 +33,17 @@ wheel-legged-robot/
 │   ├── 02_lqr_design.py            # 状态空间可控性分析、变腿长 LQR 拟合与三工况仿真
 │   ├── 03_mpc_vs_lqr_mujoco.py     # MPC vs LQR 抗饱和 & 解耦悬挂对比实验
 │   ├── 04_jump_simulation.py       # MuJoCo 原地跳跃越障闭环仿真
-│   └── 05_generate_cad_dxf.py      # 参数化生成 SolidWorks DXF 蓝图包
+│   ├── 05_generate_cad_dxf.py      # 参数化生成 CNC 碳板/FR4 最终 DXF 蓝图包
+│   ├── 06_generate_chassis_cad.py  # 参数化生成 3D 打印机身中框 STEP/STL
+│   ├── 07_structural_and_load_analysis.py       # MuJoCo 多工况载荷提取与结构安全核验
+│   ├── 08_bushing_and_b1_deep_verification.py   # 自润滑衬套 PV/偏心受力及含摩擦间隙仿真
+│   └── 09_generate_b1_housing_cad.py            # 生成 B1 6061 铝座与 304 背板 STEP/DXF
 ├── docs/
 │   ├── README.md
 │   ├── 01_overall_design_plan.md   # 毕业设计总体技术方案、避坑清单与 SW 指南
-│   ├── 02_solidworks_modeling_guide.md # SolidWorks 零基础 6 步实操手册与采购 BOM
+│   ├── 02_solidworks_modeling_guide.md # SolidWorks 6 步实操手册与最终定稿 BOM
+│   ├── 03_structural_verification_report.md # 第二轮结构评审定量交叉验证报告
+│   ├── 04_bushing_and_b1_verification.md    # 衬套 PV、B1 铝座与含摩擦/间隙 MuJoCo 报告
 │   └── figures/                    # 自动生成的仿真与设计验证高清图表
 ├── requirements.txt
 └── README.md

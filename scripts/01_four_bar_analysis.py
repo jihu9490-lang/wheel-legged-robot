@@ -122,9 +122,12 @@ def sweep_scale(scale: float, base_params: RobotParams) -> Dict[str, float]:
     )
     sub_params = RobotParams(
         M_body=base_params.M_body,
-        m_wheel=base_params.m_wheel,
+        m_wheel_motor=base_params.m_wheel_motor,
+        m_wheel_tire=base_params.m_wheel_tire,
+        m_wheel_rotor_reflected_I=base_params.m_wheel_rotor_reflected_I,
         r_wheel=base_params.r_wheel,
         D_track=base_params.D_track,
+        z_com_offset=base_params.z_com_offset,
         Jp=base_params.Jp,
         Jy=base_params.Jy,
         Jx=base_params.Jx,

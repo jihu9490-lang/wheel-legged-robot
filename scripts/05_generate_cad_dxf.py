@@ -134,71 +134,75 @@ class DxfR12Writer:
 
 
 def build_thigh_dxf() -> DxfR12Writer:
-    """1. 主动臂 AD (L2 = 140.0 mm)。"""
+    """1. 主动臂 AD (L2 = 140.0 mm，5mm 全碳 T300 实心无槽，D 端 Ø10 H7 衬套孔)。"""
     d = DxfR12Writer()
     L2 = 140.0
     # 外轮廓：A端半径 19.5mm（容纳 PCD 27.0mm 输出法兰），D端半径 14mm
     d.add_tapered_capsule(0.0, 0.0, 19.5, L2, 0.0, 14.0, layer="OUTLINE")
-    # A 端：DM-J4310-2EC V1.1 实测输出法兰中心孔 Ø16.0mm + 6×M3 过孔 Ø3.2mm (PCD 27.0mm)
+    # A 端：DM-J4310-2EC V1.2 输出法兰中心孔 Ø16.0mm + 6×M3 过孔 Ø3.2mm (PCD 27.0mm)
     d.add_circle(0.0, 0.0, 8.0, layer="HOLES")
     d.add_circle(0.0, 0.0, 17.5, layer="REFERENCE")  # 输出法兰外径 Ø35.0mm 参考
     pcd_r = 13.5
     for deg in (0.0, 60.0, 120.0, 180.0, 240.0, 300.0):
         rad = math.radians(deg)
         d.add_circle(pcd_r * math.cos(rad), pcd_r * math.sin(rad), 1.6, layer="HOLES")
-    # D 端：F686ZZ 法兰轴承孔 Ø13.0mm
-    d.add_circle(L2, 0.0, 6.5, layer="HOLES")
-    # 中间轻量化减重槽
-    d.add_tapered_capsule(30.0, 0.0, 6.5, 114.0, 0.0, 5.0, layer="HOLES")
+    # D 端：统一 Ø10.0 mm (CNC 按 H7: +0/+0.015 mm) 压装 SF-1 0805 钢背自润滑衬套
+    d.add_circle(L2, 0.0, 5.0, layer="HOLES")
     return d
 
 
 def build_shank_dxf() -> DxfR12Writer:
-    """2. 小腿杆 CE (L1 = 138.5 mm, L23 = 34.0 mm, 总长 172.5 mm)。"""
+    """2. 小腿杆 CE (L1 = 138.5 mm, L23 = 34.0 mm, 总长 172.5 mm，实心无槽，D/E 端 Ø10 H7)。"""
     d = DxfR12Writer()
     L1, L_total = 138.5, 172.5
     # 外轮廓：C端半径 23mm（匹配 M3508 Ø42.0mm 端面），E端半径 14mm
     d.add_tapered_capsule(0.0, 0.0, 23.0, L_total, 0.0, 14.0, layer="OUTLINE")
-    # C 端：M3508 实测止口避让孔 Ø23.0mm + 4×M4 过孔 Ø4.2mm (PCD 35.0mm) + 参考外形 Ø42mm
+    # C 端：M3508 止口避让孔 Ø23.0mm + 4×M4 过孔 Ø4.2mm (PCD 35.0mm) + 参考外形 Ø42mm
     d.add_circle(0.0, 0.0, 11.5, layer="HOLES")
     for deg in (45.0, 135.0, 225.0, 315.0):
         rad = math.radians(deg)
         d.add_circle(17.5 * math.cos(rad), 17.5 * math.sin(rad), 2.1, layer="HOLES")
     d.add_circle(0.0, 0.0, 21.0, layer="REFERENCE")
-    # D 点与 E 点：F686ZZ 轴承孔 Ø13.0mm
-    d.add_circle(L1, 0.0, 6.5, layer="HOLES")
-    d.add_circle(L_total, 0.0, 6.5, layer="HOLES")
-    # C-D 段轻量化减重槽
-    d.add_tapered_capsule(34.0, 0.0, 6.5, 114.0, 0.0, 5.5, layer="HOLES")
+    # D 点与 E 点：统一 Ø10.0 mm (CNC 按 H7: +0/+0.015 mm) 衬套孔
+    d.add_circle(L1, 0.0, 5.0, layer="HOLES")
+    d.add_circle(L_total, 0.0, 5.0, layer="HOLES")
     return d
 
 
 def build_aux_link_dxf() -> DxfR12Writer:
-    """3. 辅助臂 BE (L3 = 144.5 mm)。"""
+    """3. 辅助臂 BE (L3 = 144.5 mm，实心无槽，两端统一 Ø10 H7 衬套孔，外圆半径 13.0 mm)。"""
     d = DxfR12Writer()
     L3 = 144.5
     d.add_tapered_capsule(0.0, 0.0, 13.0, L3, 0.0, 13.0, layer="OUTLINE")
-    d.add_circle(0.0, 0.0, 6.5, layer="HOLES")
-    d.add_circle(L3, 0.0, 6.5, layer="HOLES")
-    d.add_tapered_capsule(24.0, 0.0, 5.0, L3 - 24.0, 0.0, 5.0, layer="HOLES")
+    # B 端 (0,0) 与 E 端 (144.5,0) 均统一 Ø10.0 mm (H7)
+    d.add_circle(0.0, 0.0, 5.0, layer="HOLES")
+    d.add_circle(L3, 0.0, 5.0, layer="HOLES")
     return d
 
 
 def build_side_plate_dxf() -> DxfR12Writer:
-    """4. 机身下包覆侧板（A=(0,0), B=(47.73, 47.73) mm）。"""
+    """4. 机身下包覆侧板（5mm 黑色 FR4 玻纤板，含 B1 铝座 4×M4 直通孔群与双 M4 机械限位孔）。"""
     d = DxfR12Writer()
     d.add_rounded_rect(-85.0, 95.0, -40.0, 72.0, r=12.0, layer="OUTLINE")
-    # 髋关节 A=(0,0)：DM-J4310-2EC V1.1 实测输出法兰避让孔 Ø37.0mm + 6×M3 固定孔 Ø3.2mm (PCD 50.0mm)
+    # 髋关节 A=(0,0)：DM-J4310-2EC V1.2 输出法兰避让孔 Ø37.0mm + 6×M3 固定孔 Ø3.2mm (PCD 50.0mm)
     d.add_circle(0.0, 0.0, 18.5, layer="HOLES")
     for deg in (30.0, 90.0, 150.0, 210.0, 270.0, 330.0):
         rad = math.radians(deg)
         d.add_circle(25.0 * math.cos(rad), 25.0 * math.sin(rad), 1.6, layer="HOLES")
     d.add_circle(0.0, 0.0, 28.5, layer="REFERENCE")  # 电机外径 Ø57.0mm 参考
-    # 辅助关节 B=(47.73, 47.73)：F686ZZ 轴承孔 Ø13.0mm
+    # 辅助关节 B=(47.73, 47.73)：B1 支撑座直通安装孔群（严禁沉头！）
     bx = 67.5 * math.cos(math.radians(45.0))
     by = 67.5 * math.sin(math.radians(45.0))
-    d.add_circle(bx, by, 6.5, layer="HOLES")
-    # 4 个机身 M4 铝合金六角立柱固定孔 (Ø4.2mm)
+    d.add_circle(bx, by, 4.1, layer="HOLES")  # 中心 Ø8.2 mm 销轴穿孔
+    for deg in (45.0, 135.0, 225.0, 315.0):
+        rad = math.radians(deg)
+        d.add_circle(bx + 13.0 * math.cos(rad), by + 13.0 * math.sin(rad), 2.1, layer="HOLES")  # 4×M4 直通孔 on PCD 26mm
+    d.add_circle(bx, by, 17.0, layer="REFERENCE")  # B1 Ø34.0mm 底座法兰与 304 背板参考圆
+    # 双 M4 机械硬限位孔 (Ø4.2 mm，配 M4×12 沉头+Ø8硅胶套)：蹲姿 30° 归零 (59.05,-9.48) & 伸腿 65° (-9.44,-32.99)
+    for lx, ly in [(59.05, -9.48), (-9.44, -32.99)]:
+        d.add_circle(lx, ly, 2.1, layer="HOLES")
+        d.add_circle(lx, ly, 4.0, layer="REFERENCE")  # Ø8.0 mm 硅胶缓冲套参考圆
+    # 4 个机身 M4 铝合金管/立柱固定孔 (Ø4.2mm)
     for px, py in [(-72.0, -26.0), (-72.0, 58.0), (82.0, -26.0), (82.0, 58.0)]:
         d.add_circle(px, py, 2.1, layer="HOLES")
     return d
@@ -247,25 +251,25 @@ def main() -> None:
             "01_thigh_L2_140mm.dxf",
             build_thigh_dxf(),
             "1) 主动臂 AD (L2 = 140.0 mm)",
-            "5mm 3K 碳纤维板 × 2片 | DM4310 法兰 6×M3 (PCD 27mm) | D端 Ø13",
+            "5mm 全碳T300实心无槽 × 2片 | DM4310法兰 6×M3 | D端 Ø10 H7",
         ),
         (
             "02_shank_CE_172.5mm.dxf",
             build_shank_dxf(),
             "2) 小腿杆 CE (L1 = 138.5, L23 = 34.0 mm)",
-            "5mm 3K 碳纤维板 × 2片 | M3508 4×M4 (PCD 35mm) | D/E端 Ø13",
+            "5mm 全碳T300实心无槽 × 2片 | M3508 4×M4 | D/E端 Ø10 H7",
         ),
         (
             "03_aux_link_L3_144.5mm.dxf",
             build_aux_link_dxf(),
             "3) 辅助臂 BE (L3 = 144.5 mm)",
-            "5mm 3K 碳纤维板 × 2片 | 两端 Ø13 F686ZZ (5mm宽齐平)",
+            "5mm 全碳T300实心无槽 × 2片 | 两端统一 Ø10 H7 (SF-1/SF-1F)",
         ),
         (
             "04_chassis_side_plate.dxf",
             build_side_plate_dxf(),
             "4) 机身下包覆侧板 (L4 = 67.5 mm, 45°)",
-            "5mm 3K 碳纤维板 × 2片 | DM4310 定子 6×M3 (PCD 50mm) | B=(47.73,47.73)",
+            "5mm 黑色FR4玻纤板 × 2片 | B1座4×M4直通+Ø8.2 | 双M4限位孔",
         ),
     ]
 
@@ -285,8 +289,8 @@ def main() -> None:
     # 蓝图图例标注
     legend_handles = [
         patches.Patch(color="#1f4e79", label="OUTLINE (外轮廓)"),
-        patches.Patch(color="#c0392b", label="HOLES (孔位/减重槽)"),
-        patches.Patch(color="#7f8c8d", label="REFERENCE (电机外形参考)"),
+        patches.Patch(color="#c0392b", label="HOLES (孔位，碳板铰点统一按 Ø10 H7)"),
+        patches.Patch(color="#7f8c8d", label="REFERENCE (电机/B1法兰/限位套参考)"),
     ]
     fig.legend(handles=legend_handles, loc="lower center", ncol=3, fontsize=10, frameon=True)
     plt.tight_layout(rect=[0, 0.04, 1, 0.96])

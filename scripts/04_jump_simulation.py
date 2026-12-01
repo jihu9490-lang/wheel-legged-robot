@@ -84,7 +84,7 @@ def plot_jump_results(log: Dict[str, np.ndarray], out_path: Path) -> None:
     ax = axes[1, 1]
     ax.plot(t, log["tau_hL"], "b-", lw=1.5, label="左髋关节力矩 (N·m)")
     ax.plot(t, log["tau_wL"], "r--", lw=1.4, label="左轮毂力矩 (N·m)")
-    ax.axhline(DEFAULT_PARAMS.limits.joint_tau_max, color="orange", ls=":", lw=1.1, label="DM4310 峰值 9.0 N·m")
+    ax.axhline(DEFAULT_PARAMS.limits.joint_tau_max, color="orange", ls=":", lw=1.1, label="DM4310 软件限幅 10.0 N·m")
     ax.set_title("d) 跳跃全过程执行器输出力矩")
     ax.set_xlabel("时间 (s)")
     ax.set_ylabel("力矩 (N·m)")

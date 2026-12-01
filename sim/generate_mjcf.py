@@ -109,9 +109,9 @@ def build_mjcf(params: RobotParams = DEFAULT_PARAMS, theta1_init_deg: float = TH
             <geom name="wheel_geom_{side}" type="cylinder" euler="1.5707963 0 0"
                   size="{params.r_wheel:.6f} 0.018" contype="1" conaffinity="1"
                   friction="1.2 0.005 0.0001" rgba="0.16 0.16 0.18 1"/>
-            <geom name="wheel_spoke1_{side}" type="box" size="0.050 0.020 0.006"
+            <geom name="wheel_spoke1_{side}" type="box" size="{0.76 * params.r_wheel:.4f} 0.020 0.005"
                   contype="0" conaffinity="0" rgba="0.90 0.78 0.20 1"/>
-            <geom name="wheel_spoke2_{side}" type="box" size="0.006 0.020 0.050"
+            <geom name="wheel_spoke2_{side}" type="box" size="0.005 0.020 {0.76 * params.r_wheel:.4f}"
                   contype="0" conaffinity="0" rgba="0.90 0.78 0.20 1"/>
           </body>
         </body>

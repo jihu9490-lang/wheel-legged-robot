@@ -49,7 +49,7 @@ PILLAR_BOSS_R = 8.5   # 导向柱外半径
 
 # 关节铰点参数（外围尺寸用于间隙断言与图纸校验）
 DM4310_OUTER_R = 28.5          # Ø57.0 mm
-DM4310_DEPTH_Z = 45.5          # 由 FR4 内面 (|Z|=90) 向内伸入 45.5 mm -> 后端在 |Z|=44.5
+DM4310_DEPTH_Z = 46.0          # DM-J4310 V1.2 官方高 46.0mm，由 FR4 内面 (|Z|=90) 向内伸入 -> 后端在 |Z|=44.0
 B_XY = (47.7297, 47.7297)      # 辅助关节 B=(67.5*cos45°, 67.5*sin45°)
 B_SOCKET_R = 7.0               # 套筒/螺母外包络半径
 
@@ -94,6 +94,8 @@ def verify_clearances() -> Dict[str, float]:
         "6. B 点套筒下沿至上层平台顶 (mm)": (B_XY[1] - B_SOCKET_R) - DECK_Y1,
         "7a. C620 侧槽净宽余量 (mm)": (Z_HALF - (BAT_INNER_HALF_Z + BAT_WALL_THICK)) - C620_WID_Z,
         "7b. C620 后缘至后上铝柱外缘 (mm)": C620_X0 - (-72.0 + PILLAR_BOSS_R),
+        "8a. B1 内侧背板避让槽至 C620 前缘 (mm)": 28.0 - C620_X1,
+        "8b. B1 304背板(Ø34)与避让槽内沿余量 (mm)": (Z_HALF - 80.0) - 7.0,
     }
     print("=== 7 项关键三维装配间隙校验 ===")
     for name, val in clearances.items():
@@ -264,6 +266,12 @@ def build_chassis_brep(step_path: Path, stl_path: Path) -> Tuple[float, np.ndarr
                 cz = sign * cz_off
                 cuts.append(add_box(cx - 3.0, cx + 3.0, DECK_Y0 - 2.0, DECK_Y1 + 2.0, cz - 1.5, cz + 1.5))
 
+    # 3.8 B1 铝合金支撑座内侧 2mm 304 背板 + M4圆柱头/M6螺母避让浅槽（X∈[28,67], |Z|∈[80,92]）
+    for sign in (-1.0, 1.0):
+        z0 = sign * 80.0
+        z1 = sign * (Z_HALF + 2.0)
+        cuts.append(add_box(28.0, 67.0, DECK_Y0 - 2.0, DECK_Y1 + 2.0, min(z0, z1), max(z0, z1)))
+
     body, _ = occ.cut(body, cuts)
     occ.synchronize()
 
@@ -343,9 +351,9 @@ def render_engineering_preview(fig_path: Path, vol_mm3: float, tris: np.ndarray)
     ax1 = fig.add_subplot(2, 2, 1)
     ax1.add_patch(patches.Rectangle((X_MIN, -Z_HALF), 180.0, 180.0, fc="#ecf0f1", ec="#2c3e50", lw=1.8, label="中框全宽 (180×180)"))
     ax1.add_patch(patches.Rectangle((-45.0, -33.0), BAT_LEN, BAT_WID, fc="#f39c12", alpha=0.22, ec="#d35400", ls="--", lw=1.3, label="下层 6S 5000mAh 电池"))
-    for sign, lbl in [(-1, "DM4310 电机投影 (内伸 45.5mm)"), (1, None)]:
-        z0 = -90.0 if sign < 0 else 44.5
-        ax1.add_patch(patches.Rectangle((-28.5, z0), 57.0, 45.5, fc="#3498db", alpha=0.20, ec="#2980b9", ls="--", lw=1.3, label=lbl))
+    for sign, lbl in [(-1, "DM4310 V1.2 (厚46.0mm)"), (1, None)]:
+        z0 = -90.0 if sign < 0 else 44.0
+        ax1.add_patch(patches.Rectangle((-28.5, z0), 57.0, 46.0, fc="#3498db", alpha=0.20, ec="#2980b9", ls="--", lw=1.3, label=lbl))
     for wx0, wx1, wz0, wz1 in [(-74, -48, -24, 24), (42, 70, -24, 24), (-18, 18, -33, -25), (-18, 18, 25, 33)]:
         ax1.add_patch(patches.Rectangle((wx0, wz0), wx1 - wx0, wz1 - wz0, fc="white", ec="#7f8c8d", lw=1.0))
     ax1.add_patch(patches.Rectangle((-28.0, -20.0), 56.0, 40.0, fc="#27ae60", alpha=0.35, ec="#1e8449", lw=1.8, label="达妙 CtrBoard-H7 (56×40)"))
@@ -408,15 +416,15 @@ def render_engineering_preview(fig_path: Path, vol_mm3: float, tris: np.ndarray)
         ax3.add_patch(patches.Rectangle((z0, -35.0), 4.0, 12.0, fc="#95a5a6", ec="#2c3e50", lw=1.2))
         ax3.add_patch(patches.Rectangle((z0, DECK_Y0 - 8.0), 4.0, 8.0, fc="#95a5a6", ec="#2c3e50", lw=1.2))
     ax3.add_patch(patches.Rectangle((-90.0, DECK_Y0), 180.0, 4.0, fc="#bdc3c7", ec="#2c3e50", lw=1.2, label="3D打印中框截面 (带12mm卡框+8mm加强筋)"))
-    for sign, lbl in [(-1, "DM4310 (长45.5mm)"), (1, None)]:
-        z0 = -90.0 if sign < 0 else 44.5
-        ax3.add_patch(patches.Rectangle((z0, -28.5), 45.5, 57.0, fc="#3498db", alpha=0.40, ec="#2980b9", lw=1.5, label=lbl))
+    for sign, lbl in [(-1, "DM4310 V1.2 (厚46.0mm)"), (1, None)]:
+        z0 = -90.0 if sign < 0 else 44.0
+        ax3.add_patch(patches.Rectangle((z0, -28.5), 46.0, 57.0, fc="#3498db", alpha=0.40, ec="#2980b9", lw=1.5, label=lbl))
     ax3.add_patch(patches.Rectangle((-33.0, -35.0), BAT_WID, BAT_H, fc="#f39c12", alpha=0.40, ec="#d35400", lw=1.5, label="6S 电池 (宽66mm)"))
     ax3.add_patch(patches.Rectangle((-20.0, 40.0), 40.0, 14.0, fc="#27ae60", alpha=0.45, ec="#1e8449", lw=1.5, label="CtrBoard-H7"))
     for sign in (-1, 1):
         z0 = -88.3 if sign < 0 else 40.7
         ax3.add_patch(patches.Rectangle((z0, 36.0), C620_WID_Z, C620_H_Y, fc="#e74c3c", alpha=0.30, ec="#c0392b", lw=1.4))
-    ax3.annotate("余5.5mm", xy=(-41.7, 0), xytext=(-58, -32),
+    ax3.annotate("余5.0mm", xy=(-41.5, 0), xytext=(-58, -32),
                  arrowprops=dict(arrowstyle="->", color="blue"), fontsize=8.5, color="blue", fontweight="bold")
     ax3.annotate("3.5mm净空", xy=(62, 30.2), xytext=(48, 12),
                  arrowprops=dict(arrowstyle="->", color="blue"), fontsize=8.5, color="blue", fontweight="bold")

@@ -214,7 +214,7 @@ def plot_sim_results(log: Dict[str, np.ndarray], out_path: Path) -> None:
     ax = axes[2, 0]
     ax.plot(t, log["tau_hL"], "b-", lw=1.3, label="左髋关节力矩")
     ax.plot(t, log["tau_hR"], "g--", lw=1.3, label="右髋关节力矩")
-    ax.axhline(DEFAULT_PARAMS.limits.joint_tau_rated, color="orange", ls=":", lw=1.2, label="DM4310 额定 3.0 N·m")
+    ax.axhline(DEFAULT_PARAMS.limits.joint_tau_rated, color="orange", ls=":", lw=1.2, label="DM4310 额定 3.5 N·m")
     mark_phases(ax)
     ax.set_title("e) DM-J4310 髋关节输出力矩")
     ax.set_xlabel("时间 (s)")
