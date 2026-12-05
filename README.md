@@ -47,6 +47,7 @@ wheel-legged-robot/
 │   ├── 05_stage4_inertia_calibration_report.md # SW V2 零干涉、250N FEA 与真实惯量回代报告
 │   └── figures/                    # 自动生成的仿真与设计验证高清图表（含 SW 论文配图）
 ├── requirements.txt
+├── HANDOFF.md                      # 项目完整交接文档（供本地/云端新会话接手阶段 5~6）
 └── README.md
 ```
 
