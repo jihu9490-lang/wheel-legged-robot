@@ -36,19 +36,27 @@ def build_mjcf(params: RobotParams = DEFAULT_PARAMS, theta1_init_deg: float = TH
     dc_x, dc_z = Cx - Dx, Cz - Dz
     be_x, be_z = Ex - Bx, Ez - Bz
 
-    # 质量分配：base_link + 2*(thigh + shank + aux) == M_body (2.60 kg)
+    # 质量分配：base_link + 2*(thigh + shank + aux) == M_body
     m_thigh = 0.04
     m_shank = 0.05
     m_aux = 0.03
     m_base = params.M_body - 2.0 * (m_thigh + m_shank + m_aux)
 
-    # 精确配平 base_link 质心 X 坐标，使整机组合质心严格位于轮心 Cx 正上方
+    # 精确配平 base_link 质心 X/Z 坐标，使整机组合质心严格对准轮心 Cx 正上方及 SW 实测 z_com_offset
     x_com_thigh = 0.5 * Dx
     x_com_shank = Dx + 0.5 * (de_x + dc_x)
     x_com_aux = Bx + 0.5 * be_x
     x_base_com = (
         params.M_body * Cx
         - 2.0 * (m_thigh * x_com_thigh + m_shank * x_com_shank + m_aux * x_com_aux)
+    ) / m_base
+
+    z_com_thigh = 0.5 * Dz
+    z_com_shank = Dz + 0.5 * (de_z + dc_z)
+    z_com_aux = Bz + 0.5 * be_z
+    z_base_com = (
+        params.M_body * params.z_com_offset
+        - 2.0 * (m_thigh * z_com_thigh + m_shank * z_com_shank + m_aux * z_com_aux)
     ) / m_base
 
     # 轮距与连杆平面位置
@@ -152,7 +160,7 @@ def build_mjcf(params: RobotParams = DEFAULT_PARAMS, theta1_init_deg: float = TH
 
     <body name="base_link" pos="0 0 {z_base_init:.6f}">
       <freejoint name="root"/>
-      <inertial pos="{x_base_com:.6f} 0 0.025" mass="{m_base:.4f}"
+      <inertial pos="{x_base_com:.6f} 0 {z_base_com:.6f}" mass="{m_base:.4f}"
                 diaginertia="{params.Jx:.5f} {params.Jp:.5f} {params.Jy:.5f}"/>
       <!-- 3D 打印机身外壳（下包覆结构，完全容纳 DM4310 与辅助关节支座）与电池/主控装饰 -->
       <geom name="chassis_box" type="box" pos="0.012 0 0.016" size="0.088 0.101 0.052"

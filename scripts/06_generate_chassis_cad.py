@@ -216,16 +216,17 @@ def build_chassis_brep(step_path: Path, stl_path: Path) -> Tuple[float, np.ndarr
         add_box(X_MIN + WALL_FB - 0.5, X_MAX - WALL_FB + 0.5, DECK_Y0, DECK_Y1, -Z_HALF, Z_HALF)
     )
 
-    # 2.5 达妙 CtrBoard-H7 主控 4 颗 M2 安装凸台（顶面 Y=+40.0 mm）
+    # 2.5 达妙 CtrBoard-H7 主控 4 颗 M2 安装凸台（外径收窄至 Ø4.8mm，高 5.0mm，顶面 Y=+41.0 mm 避让背面器件）
     for hx, hz in MCU_HOLES_XZ:
-        additions.append(add_cyl_y(hx, hz, DECK_Y1 - 0.5, DECK_Y1 + 4.0, 3.2))
+        additions.append(add_cyl_y(hx, hz, DECK_Y1 - 0.5, DECK_Y1 + 5.0, 2.4))
 
-    # 2.6 左右 2× 大疆 C620 电调定位挡边（X ∈ [-58.0, -4.2], |Z| ∈ [39.0, 90.0]）
+    # 2.6 左右 2× 大疆 C620 电调定位挡边（X ∈ [-58.0, -4.2]，中心 |Z| ∈ [52.0, 75.0] 留 23mm 全通出线缺口避让相线）
     for sign in (-1.0, 1.0):
-        z0, z1 = sign * 43.0, sign * 84.0
-        z_lo, z_hi = min(z0, z1), max(z0, z1)
-        additions.append(add_box(C620_X0 - 3.5, C620_X0, DECK_Y1 - 0.5, DECK_Y1 + 5.0, z_lo, z_hi))
-        additions.append(add_box(C620_X1, C620_X1 + 3.5, DECK_Y1 - 0.5, DECK_Y1 + 5.0, z_lo, z_hi))
+        for z_a, z_b in ((43.0, 52.0), (75.0, 84.0)):
+            z0, z1 = sign * z_a, sign * z_b
+            z_lo, z1_hi = min(z0, z1), max(z0, z1)
+            additions.append(add_box(C620_X0 - 3.5, C620_X0, DECK_Y1 - 0.5, DECK_Y1 + 5.0, z_lo, z1_hi))
+            additions.append(add_box(C620_X1, C620_X1 + 3.5, DECK_Y1 - 0.5, DECK_Y1 + 5.0, z_lo, z1_hi))
 
     body, _ = occ.fuse(body, additions)
 
@@ -240,7 +241,7 @@ def build_chassis_brep(step_path: Path, stl_path: Path) -> Tuple[float, np.ndarr
 
     # 3.2 主控板 4 颗 M2 通孔（Ø2.2 mm）
     for hx, hz in MCU_HOLES_XZ:
-        cuts.append(add_cyl_y(hx, hz, DECK_Y0 - 2.0, DECK_Y1 + 6.0, 1.1))
+        cuts.append(add_cyl_y(hx, hz, DECK_Y0 - 2.0, DECK_Y1 + 7.0, 1.1))
 
     # 3.3 前后壁电池抽拉/散热大窗（Z ∈ [-34, +34], Y ∈ [-16.5, +31.0]，下沿高于下铝柱管 -17.5mm）
     cuts.append(add_box(X_MIN - 2.0, X_MIN + WALL_FB + 2.0, BAT_WIN_Y0, BAT_WIN_Y1, -BAT_WIN_Z_HALF, BAT_WIN_Z_HALF))
@@ -271,6 +272,10 @@ def build_chassis_brep(step_path: Path, stl_path: Path) -> Tuple[float, np.ndarr
         z0 = sign * 80.0
         z1 = sign * (Z_HALF + 2.0)
         cuts.append(add_box(28.0, 67.0, DECK_Y0 - 2.0, DECK_Y1 + 2.0, min(z0, z1), max(z0, z1)))
+
+    # 3.9 C620 长线束穿过后壁的两处 Ø5.0 mm 穿线孔（Y=40.8 mm, Z=±63.5 mm，给 Ø4.0 mm 线缆留 0.5 mm 径向间隙）
+    for sign in (-1.0, 1.0):
+        cuts.append((3, occ.addCylinder(X_MIN - 2.0, 40.8, sign * 63.5, WALL_FB + 4.0, 0.0, 0.0, 2.5)))
 
     body, _ = occ.cut(body, cuts)
     occ.synchronize()
@@ -389,7 +394,7 @@ def render_engineering_preview(fig_path: Path, vol_mm3: float, tris: np.ndarray)
     ax2.axhline(BAT_WIN_Y0, color="#d35400", ls=":", lw=1.0, label="前/后壁抽拉窗底边 (-16.5)")
     # 电池、主控、C620、DM4310、B点、铝柱
     ax2.add_patch(patches.Rectangle((-43.5, -35.0), BAT_LEN, BAT_H, fc="#f39c12", alpha=0.28, ec="#d35400", ls="--", lw=1.5, label="6S 电池 (75×44)"))
-    ax2.add_patch(patches.Rectangle((-28.0, 40.0), 56.0, 14.0, fc="#27ae60", alpha=0.35, ec="#1e8449", lw=1.4, label="CtrBoard-H7 顶高"))
+    ax2.add_patch(patches.Rectangle((-28.0, 41.0), 56.0, 14.0, fc="#27ae60", alpha=0.35, ec="#1e8449", lw=1.4, label="CtrBoard-H7 顶高"))
     ax2.add_patch(patches.Rectangle((C620_X0, 36.0), 53.8, C620_H_Y, fc="#e74c3c", alpha=0.25, ec="#c0392b", lw=1.4, label="C620 侧面 (53.8×37.4)"))
     ax2.add_patch(patches.Circle((0.0, 0.0), DM4310_OUTER_R, fc="#3498db", alpha=0.35, ec="#2980b9", lw=1.6, label="DM-J4310 (Ø57, 无塑料挡板)"))
     ax2.add_patch(patches.Circle(B_XY, B_SOCKET_R, fc="#9b59b6", alpha=0.30, ec="#8e44ad", lw=1.3, label="B点螺母/套筒 (R7, 无干涉)"))
@@ -420,7 +425,7 @@ def render_engineering_preview(fig_path: Path, vol_mm3: float, tris: np.ndarray)
         z0 = -90.0 if sign < 0 else 44.0
         ax3.add_patch(patches.Rectangle((z0, -28.5), 46.0, 57.0, fc="#3498db", alpha=0.40, ec="#2980b9", lw=1.5, label=lbl))
     ax3.add_patch(patches.Rectangle((-33.0, -35.0), BAT_WID, BAT_H, fc="#f39c12", alpha=0.40, ec="#d35400", lw=1.5, label="6S 电池 (宽66mm)"))
-    ax3.add_patch(patches.Rectangle((-20.0, 40.0), 40.0, 14.0, fc="#27ae60", alpha=0.45, ec="#1e8449", lw=1.5, label="CtrBoard-H7"))
+    ax3.add_patch(patches.Rectangle((-20.0, 41.0), 40.0, 14.0, fc="#27ae60", alpha=0.45, ec="#1e8449", lw=1.5, label="CtrBoard-H7"))
     for sign in (-1, 1):
         z0 = -88.3 if sign < 0 else 40.7
         ax3.add_patch(patches.Rectangle((z0, 36.0), C620_WID_Z, C620_H_Y, fc="#e74c3c", alpha=0.30, ec="#c0392b", lw=1.4))

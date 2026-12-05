@@ -190,10 +190,11 @@ class LinearMPCController:
         tau_hip_L = float(np.clip(J_L * (F_avg + F_roll), -lim.joint_tau_max, lim.joint_tau_max))
         tau_hip_R = float(np.clip(J_R * (F_avg - F_roll), -lim.joint_tau_max, lim.joint_tau_max))
 
-        # 2. 按控制周期 dt_mpc 更新 QP 求解（零阶保持输出）
+        # 2. 按控制周期 dt_mpc 更新 QP 求解（零阶保持输出，计入 SW 质心垂向偏置）
+        L_eff = H_avg + self.params.z_com_offset
         if self._last_mpc_time < 0.0 or (t_now - self._last_mpc_time) >= self.dt_mpc - 1e-6:
             self._last_mpc_time = t_now
-            L_bin = min(self.L_bins, key=lambda b: abs(b - H_avg))
+            L_bin = min(self.L_bins, key=lambda b: abs(b - L_eff))
             tbl = self.mpc_tables[L_bin]
 
             x0 = np.array([state.x, state.dx, state.pitch, state.dpitch], dtype=float)
@@ -222,7 +223,7 @@ class LinearMPCController:
         debug = {
             "H_L": H_L,
             "H_R": H_R,
-            "L_eff": H_avg,
+            "L_eff": L_eff,
             "T_P": self._last_tp,
             "T_diff": T_diff,
         }

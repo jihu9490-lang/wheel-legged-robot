@@ -25,8 +25,8 @@
 
     <body name="base_link" pos="0 0 0.255571">
       <freejoint name="root"/>
-      <inertial pos="-0.006891 0 0.025" mass="2.5100"
-                diaginertia="0.03100 0.02500 0.03600"/>
+      <inertial pos="-0.007549 0 0.006278" mass="2.2570"
+                diaginertia="0.01667 0.01042 0.01768"/>
       <!-- 3D 打印机身外壳（下包覆结构，完全容纳 DM4310 与辅助关节支座）与电池/主控装饰 -->
       <geom name="chassis_box" type="box" pos="0.012 0 0.016" size="0.088 0.101 0.052"
             contype="2" conaffinity="1" rgba="0.24 0.27 0.32 0.94"/>
@@ -38,16 +38,16 @@
 
       <!-- ==================== L 侧四连杆腿部 ==================== -->
       <!-- 机身侧板（完全包覆 DM-J4310 电机本体并连接辅助关节 B）与输出轴法兰 -->
-      <geom name="side_plate_L" type="box" pos="0.012 0.115500 0.016" size="0.088 0.004 0.052"
+      <geom name="side_plate_L" type="box" pos="0.012 0.114875 0.016" size="0.088 0.004 0.052"
             contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
-      <geom name="dm4310_vis_L" type="cylinder" pos="0 0.100500 0" euler="1.5707963 0 0"
+      <geom name="dm4310_vis_L" type="cylinder" pos="0 0.099875 0" euler="1.5707963 0 0"
             size="0.031 0.016" contype="0" conaffinity="0" rgba="0.12 0.12 0.15 1"/>
-      <geom name="dm4310_flange_L" type="cylinder" pos="0 0.120500 0" euler="1.5707963 0 0"
+      <geom name="dm4310_flange_L" type="cylinder" pos="0 0.119875 0" euler="1.5707963 0 0"
             size="0.016 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
-      <geom name="aux_pivot_L" type="cylinder" pos="0.047748 0.120500 0.047748" euler="1.5707963 0 0"
+      <geom name="aux_pivot_L" type="cylinder" pos="0.047748 0.119875 0.047748" euler="1.5707963 0 0"
             size="0.011 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
 
-      <body name="thigh_L" pos="0 0.125500 0">
+      <body name="thigh_L" pos="0 0.124875 0">
         <joint name="hip_L" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>
         <inertial pos="0.046817 0 -0.051996" mass="0.0400" diaginertia="1.2e-4 1.2e-4 1.2e-4"/>
         <geom name="thigh_geom_L" type="capsule" fromto="0 0 0 0.093635 0 -0.103992"
@@ -68,7 +68,7 @@
           <body name="wheel_L" pos="-0.094660 0.025000 -0.101079">
             <joint name="wheel_L" type="hinge" axis="0 1 0" damping="0.01"/>
             <inertial pos="0 0 0" mass="0.7320"
-                      diaginertia="0.001355 0.002259 0.001355"/>
+                      diaginertia="0.001357 0.002262 0.001357"/>
             <geom name="wheel_geom_L" type="cylinder" euler="1.5707963 0 0"
                   size="0.050000 0.018" contype="1" conaffinity="1"
                   friction="1.2 0.005 0.0001" rgba="0.16 0.16 0.18 1"/>
@@ -80,7 +80,7 @@
         </body>
       </body>
 
-      <body name="aux_L" pos="0.047748 0.125500 0.047748">
+      <body name="aux_L" pos="0.047748 0.124875 0.047748">
         <joint name="aux_L" type="hinge" axis="0 1 0" damping="0.05"/>
         <inertial pos="0.034570 0 -0.063455" mass="0.0300" diaginertia="1.0e-4 1.0e-4 1.0e-4"/>
         <geom name="aux_geom_L" type="capsule" fromto="0 0 0 0.069140 0 -0.126910"
@@ -90,16 +90,16 @@
 
       <!-- ==================== R 侧四连杆腿部 ==================== -->
       <!-- 机身侧板（完全包覆 DM-J4310 电机本体并连接辅助关节 B）与输出轴法兰 -->
-      <geom name="side_plate_R" type="box" pos="0.012 -0.115500 0.016" size="0.088 0.004 0.052"
+      <geom name="side_plate_R" type="box" pos="0.012 -0.114875 0.016" size="0.088 0.004 0.052"
             contype="0" conaffinity="0" rgba="0.18 0.20 0.24 1"/>
-      <geom name="dm4310_vis_R" type="cylinder" pos="0 -0.100500 0" euler="1.5707963 0 0"
+      <geom name="dm4310_vis_R" type="cylinder" pos="0 -0.099875 0" euler="1.5707963 0 0"
             size="0.031 0.016" contype="0" conaffinity="0" rgba="0.12 0.12 0.15 1"/>
-      <geom name="dm4310_flange_R" type="cylinder" pos="0 -0.120500 0" euler="1.5707963 0 0"
+      <geom name="dm4310_flange_R" type="cylinder" pos="0 -0.119875 0" euler="1.5707963 0 0"
             size="0.016 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
-      <geom name="aux_pivot_R" type="cylinder" pos="0.047748 -0.120500 0.047748" euler="1.5707963 0 0"
+      <geom name="aux_pivot_R" type="cylinder" pos="0.047748 -0.119875 0.047748" euler="1.5707963 0 0"
             size="0.011 0.006" contype="0" conaffinity="0" rgba="0.72 0.74 0.78 1"/>
 
-      <body name="thigh_R" pos="0 -0.125500 0">
+      <body name="thigh_R" pos="0 -0.124875 0">
         <joint name="hip_R" type="hinge" axis="0 1 0" damping="0.05" range="-0.60 0.60"/>
         <inertial pos="0.046817 0 -0.051996" mass="0.0400" diaginertia="1.2e-4 1.2e-4 1.2e-4"/>
         <geom name="thigh_geom_R" type="capsule" fromto="0 0 0 0.093635 0 -0.103992"
@@ -120,7 +120,7 @@
           <body name="wheel_R" pos="-0.094660 -0.025000 -0.101079">
             <joint name="wheel_R" type="hinge" axis="0 1 0" damping="0.01"/>
             <inertial pos="0 0 0" mass="0.7320"
-                      diaginertia="0.001355 0.002259 0.001355"/>
+                      diaginertia="0.001357 0.002262 0.001357"/>
             <geom name="wheel_geom_R" type="cylinder" euler="1.5707963 0 0"
                   size="0.050000 0.018" contype="1" conaffinity="1"
                   friction="1.2 0.005 0.0001" rgba="0.16 0.16 0.18 1"/>
@@ -132,7 +132,7 @@
         </body>
       </body>
 
-      <body name="aux_R" pos="0.047748 -0.125500 0.047748">
+      <body name="aux_R" pos="0.047748 -0.124875 0.047748">
         <joint name="aux_R" type="hinge" axis="0 1 0" damping="0.05"/>
         <inertial pos="0.034570 0 -0.063455" mass="0.0300" diaginertia="1.0e-4 1.0e-4 1.0e-4"/>
         <geom name="aux_geom_R" type="capsule" fromto="0 0 0 0.069140 0 -0.126910"

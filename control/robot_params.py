@@ -84,26 +84,28 @@ class ActuatorLimits:
 
 @dataclass(frozen=True)
 class RobotParams:
-    """整机动力学参数（对齐 Ø100mm 新版轮、DM-J4310 V1.2 与 5mm 实心碳板/FR4 配置，待 SW 阶段 4 校准真值）。"""
+    """整机动力学参数（阶段 4 SolidWorks V2 零干涉终装实测校准真值）。"""
 
     # 质量参数 (kg)
-    # 上层机身（3D打印中框 0.45kg + 5mm FR4侧板 0.34kg + 6S电池 0.48kg + 2×DM4310 V1.2 0.65kg + 主控/电调/铝柱/连杆等）
-    M_body: float = 2.75
+    # 上层机身（SW V2 45° 总装实测 2.49691 kg，含 6 片碳板连杆/中框/FR4/电池/2×DM4310/主控/电调/B1/铝柱）
+    M_body: float = 2.497
     # 轮端拆分：不旋转的 M3508 电机定子本体 (0.365kg) 与实际旋转的新版 Ø100mm 轮+高强铝联轴器 (0.310+0.057kg)
     m_wheel_motor: float = 0.365
     m_wheel_tire: float = 0.367
+    # SW V2 单套旋转轮组件 (Wheel_100mm + Coupler_10mm) 绕轮轴真实转动惯量 (kg·m^2)
+    I_wheel_tire_sw: float = 0.000462141
     # M3508 内部高转速转子经 19.2:1 减速箱折算至轮轴的等效转动惯量估算 (kg·m^2)
     m_wheel_rotor_reflected_I: float = 0.0018
 
     # 几何尺寸 (m)
-    r_wheel: float = 0.050   # 新版高负载实心橡胶轮半径（实测 Ø100.00 × 36.07 mm）
-    D_track: float = 0.301   # 左右驱动轮真实中心距（按官方 STEP e_w=45mm 尺寸链实测）
-    z_com_offset: float = 0.0  # 机身质心相对髋关节轴高度偏置 (m)，阶段 4 按 SW 实测回填
+    r_wheel: float = 0.050      # 新版高负载实心橡胶轮半径（实测 Ø100.00 × 36.07 mm）
+    D_track: float = 0.29975    # SW V2 实测左右驱动轮真实中心距 (299.75369 mm)
+    z_com_offset: float = -0.00206  # SW V2 实测机身质心相对髋关节轴垂向偏置 (-2.06 mm)
 
-    # 转动惯量预估 (kg·m^2)
-    Jp: float = 0.025        # 机体绕俯仰轴 (Pitch) 转动惯量
-    Jy: float = 0.036        # 整机绕航向轴 (Yaw) 转动惯量
-    Jx: float = 0.031        # 机体绕横滚轴 (Roll) 转动惯量
+    # 转动惯量 SW V2 实测校准真值 (kg·m^2，已对齐机械坐标系：SW Lzz->Jp 俯仰, Lyy->Jy 偏航, Lxx->Jx 横滚)
+    Jp: float = 0.01042         # 机身绕俯仰轴 (Pitch / SW Lzz = 0.010423696) 转动惯量
+    Jy: float = 0.01768         # 机身绕航向轴 (Yaw / SW Lyy = 0.017684707，双轮平行轴项由动力学方程自动叠加)
+    Jx: float = 0.01667         # 机身绕横滚轴 (Roll / SW Lxx = 0.016669704) 转动惯量
 
     # 重力加速度 (m/s^2)
     g: float = 9.81
@@ -119,8 +121,8 @@ class RobotParams:
 
     @property
     def I_wheel(self) -> float:
-        """单侧驱动轮实际等效旋转惯量 (kg·m^2，仅计旋转轮胎+联轴器与折算转子，不计不转的定子)。"""
-        return 0.5 * self.m_wheel_tire * (self.r_wheel ** 2) + self.m_wheel_rotor_reflected_I
+        """单侧驱动轮实际等效旋转惯量 (kg·m^2，SW 实测旋转件惯量 I_wheel_tire_sw + 折算转子惯量)。"""
+        return self.I_wheel_tire_sw + self.m_wheel_rotor_reflected_I
 
     @property
     def total_mass(self) -> float:

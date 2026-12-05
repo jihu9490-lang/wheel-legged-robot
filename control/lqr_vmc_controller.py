@@ -179,8 +179,8 @@ class WheelLeggedController:
         tau_hip_L = float(np.clip(J_L * F_L, -lim.joint_tau_max, lim.joint_tau_max))
         tau_hip_R = float(np.clip(J_R * F_R, -lim.joint_tau_max, lim.joint_tau_max))
 
-        # 3. 轮部变腿长 LQR 控制
-        L_eff = 0.5 * (H_L + H_R)
+        # 3. 轮部变腿长 LQR 控制（等效倒立摆摆长计入 SW 实测质心垂向偏置）
+        L_eff = 0.5 * (H_L + H_R) + self.params.z_com_offset
         k = self.eval_lqr_gains(L_eff)
 
         # 巡航模式（有非零目标速度时）不对绝对位移施加刚性拉回

@@ -11,6 +11,7 @@
 
 import math
 from pathlib import Path
+import shutil
 from typing import Dict, List, Tuple
 
 import matplotlib.patches as patches
@@ -94,7 +95,7 @@ class DxfR12Writer:
         self.add_arc(xmin + r, ymax - r, r, 90.0, 180.0, layer=layer)
         self.add_arc(xmin + r, ymin + r, r, 180.0, 270.0, layer=layer)
 
-    def save(self, path: Path) -> None:
+    def save(self, path: Path, include_reference: bool = True) -> None:
         lines = [
             "0", "SECTION",
             "2", "HEADER",
@@ -107,6 +108,8 @@ class DxfR12Writer:
             "2", "ENTITIES",
         ]
         for ent in self.entities:
+            if not include_reference and ent["layer"] == "REFERENCE":
+                continue
             t = ent["type"]
             if t == "LINE":
                 lines += [
@@ -157,8 +160,8 @@ def build_shank_dxf() -> DxfR12Writer:
     L1, L_total = 138.5, 172.5
     # 外轮廓：C端半径 23mm（匹配 M3508 Ø42.0mm 端面），E端半径 14mm
     d.add_tapered_capsule(0.0, 0.0, 23.0, L_total, 0.0, 14.0, layer="OUTLINE")
-    # C 端：M3508 止口避让孔 Ø23.0mm + 4×M4 过孔 Ø4.2mm (PCD 35.0mm) + 参考外形 Ø42mm
-    d.add_circle(0.0, 0.0, 11.5, layer="HOLES")
+    # C 端：M3508 止口避让孔 Ø26.5mm（避让实测 Ø26.0×1.5mm 台阶）+ 4×M4 过孔 Ø4.2mm (PCD 35.0mm) + 参考外形 Ø42mm
+    d.add_circle(0.0, 0.0, 13.25, layer="HOLES")
     for deg in (45.0, 135.0, 225.0, 315.0):
         rad = math.radians(deg)
         d.add_circle(17.5 * math.cos(rad), 17.5 * math.sin(rad), 2.1, layer="HOLES")
@@ -280,11 +283,20 @@ def main() -> None:
         fontweight="bold",
     )
 
+    cnc_dir = dxf_dir / "cnc_only"
+    cnc_dir.mkdir(parents=True, exist_ok=True)
     for ax, (fname, writer, title, sub) in zip(axes.flat, parts):
         out_dxf = dxf_dir / fname
-        writer.save(out_dxf)
+        writer.save(out_dxf, include_reference=True)
+        out_cnc = cnc_dir / fname
+        writer.save(out_cnc, include_reference=False)
         render_dxf_to_axis(ax, writer, title, sub)
-        print(f"已生成 DXF: {out_dxf} (实体数: {len(writer.entities)})")
+        print(f"已生成 DXF: {out_dxf} & 纯加工版 {out_cnc} (实体数: {len(writer.entities)})")
+
+    backing_dxf = dxf_dir / "07_b1_backing_plate_304.dxf"
+    if backing_dxf.exists():
+        shutil.copy2(backing_dxf, cnc_dir / backing_dxf.name)
+        print(f"已同步背板切割 DXF 至纯加工目录: {cnc_dir / backing_dxf.name}")
 
     # 蓝图图例标注
     legend_handles = [

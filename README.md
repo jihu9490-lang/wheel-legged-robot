@@ -22,7 +22,7 @@ wheel-legged-robot/
 │   └── run_sim.py                  # 16s 四阶段综合仿真与 3D 可视化入口
 ├── cad/
 │   ├── README.md                   # SolidWorks CAD 与加工目录说明
-│   ├── dxf/                        # 最终加工 R12 DXF 图纸 (01~04 + 07 背板)
+│   ├── dxf/                        # 最终加工 R12 DXF 图纸 (01~04 + 07 背板 + cnc_only/)
 │   ├── b1_housing/                 # B1 6061 铝座与 304 背板 .step 实体
 │   └── chassis/                    # 3D 打印左右敞开轻量化中框 .step / .stl
 ├── firmware/
@@ -44,7 +44,8 @@ wheel-legged-robot/
 │   ├── 02_solidworks_modeling_guide.md # SolidWorks 6 步实操手册与最终定稿 BOM
 │   ├── 03_structural_verification_report.md # 第二轮结构评审定量交叉验证报告
 │   ├── 04_bushing_and_b1_verification.md    # 衬套 PV、B1 铝座与含摩擦/间隙 MuJoCo 报告
-│   └── figures/                    # 自动生成的仿真与设计验证高清图表
+│   ├── 05_stage4_inertia_calibration_report.md # SW V2 零干涉、250N FEA 与真实惯量回代报告
+│   └── figures/                    # 自动生成的仿真与设计验证高清图表（含 SW 论文配图）
 ├── requirements.txt
 └── README.md
 ```
@@ -86,7 +87,7 @@ pip install -r requirements.txt
 - [x] **阶段 1**：完成 6 维状态空间建模与变腿长 LQR 3 次多项式增益调度设计（拟合误差 `0.0034%`）
 - [x] **阶段 2**：搭建 MuJoCo 四连杆闭环仿真环境，跑通 LQR + 解耦 VMC 平衡、变腿长、抗冲击与单侧过减速带（`|Roll| <= 0.30°`）
 - [x] **阶段 2 进阶**：实现带约束线性 MPC 对比实验与原地跳跃仿真（离地间隙 `80.58 mm`，落地稳态 `0.026°`）
-- [ ] **阶段 3**：完成 SolidWorks 3D 建模（机身 3D 打印 + 连杆 CNC 切割）与质量属性提取
-- [ ] **阶段 4**：将 SolidWorks 真实惯量回代仿真并更新控制参数表
+- [x] **阶段 3**：完成 SolidWorks 3D 建模（机身 3D 打印 + 5mm 实心碳板/FR4 + B1 铝座/背板）、全行程零干涉验证与 250 N 小腿有限元复核
+- [x] **阶段 4**：完成 SolidWorks V2 真实质量/质心/惯量（`M_body=2.497 kg`, `Jp=0.01042 kg·m²`, `I_wheel_tire=0.000462 kg·m²`）回代、LQR/MPC 全量重整定（拟合误差 `0.0033%`，跳高 `78.80 mm`）与 `+203 g` 鲁棒性验证，输出最终 STM32 C 数组
 - [ ] **阶段 5**：移植 RM 全向轮步兵 FreeRTOS 框架至达妙 STM32H7，完成实机联调
 - [ ] **阶段 6**：整理实验对比波形（LQR vs MPC）与毕业论文撰写
