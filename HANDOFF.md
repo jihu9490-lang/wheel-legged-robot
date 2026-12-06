@@ -1,23 +1,25 @@
 # 双足四连杆轮腿式机器人毕业设计 —— 项目完整交接文档 (HANDOFF)
 
-> **供任何新的本地或云端 AI 会话（Antigravity / Cloud Agent）直接阅读接手**。
-> 读完本文件后，你无需向用户重复确认已经定稿的机械方案、电机选型、加工图纸和阶段 1～4 仿真结果，可直接从 **阶段 5（STM32H7 固件开发）** 或 **阶段 6（实验与论文）** 接棒推进。
+> **供任何新的云端或本地 AI 会话（Antigravity / Cloud Agent）直接阅读接手**。
+> 读完本文件后，你无需向用户重复确认已经定稿的机械方案、电机选型、加工图纸、阶段 1～4 仿真与阶段 5 STM32H723 下位机固件架构；可直接推进**固件扩展、遥控协议完善、MuJoCo viewer 优化**及**阶段 6 毕业论文撰写**。
 
 ---
 
 ## 1. 项目定位与当前进度总览
 
 - **项目名称**：四连杆双足轮腿式机器人毕业设计（直接加工最终整机，不做单独样机）
-- **GitHub 私有仓库**：`https://github.com/jihu9490-lang/wheel-legged-robot`（主分支 `main`，基准基线 commit `ca5a6fa`）
+- **GitHub 私有仓库**：`https://github.com/jihu9490-lang/wheel-legged-robot`（主分支 `main`）
 - **当前已完成里程碑**：
   - [x] **阶段 1**：总体方案设计、Ascento 四连杆参数优化（`scale=1.15`, $\theta_1 \in [34^\circ, 61^\circ]$）、可控性分析与 DM4310/M3508 扭矩校核
   - [x] **阶段 2**：MuJoCo 闭环物理仿真（LQR + 解耦 VMC 主动悬挂）、强冲击与减速带测试、线性 MPC 约束对比与原地跳跃越障仿真
-  - [x] **阶段 3**：全套加工件 CAD（5mm 实心碳板 DXF + 5mm FR4 侧板 DXF + 3D 打印中框 STEP/STL + B1 6061 铝座/304 背板 STEP/DXF）、三轮结构深度评审（含 SF-1/SF-1F 衬套 PV、B 点偏心受力及含摩擦/死区仿真）、SolidWorks V2 **30°/45°/65° 三姿态全行程零干涉验证**与 **250 N 小腿有限元复核**
+  - [x] **阶段 3**：全套加工件 CAD（5mm 实心碳板 DXF + 5mm FR4 侧板 DXF + 3D 打印中框 STEP/STL + B1 6061 铝座/304 背板 STEP/DXF）、三轮结构深度评审、SolidWorks V2 **30°/45°/65° 三姿态全行程零干涉验证**与 **250 N 小腿有限元复核**
   - [x] **阶段 4**：将 SolidWorks V2 实测质量、质心与三维转动惯量回代至控制系统与 MJCF 仿真，全量重整定 LQR/MPC 增益调度，完成 `+203 g` 紧固件加压鲁棒性校验并输出 STM32 C 代码 `LQR_POLY_COEFFS[6][4]`
-- **下一步待开展任务**：
-  - [ ] **实物同步（用户线下进行）**：拿 `cad/dxf/cnc_only/`、`cad/b1_housing/`、`cad/chassis/05_chassis_3d_print.stl` 下单 CNC 加工/3D 打印与采购标准件
-  - [ ] **阶段 5（下一个重点研发任务）**：移植用户现有 RoboMaster 全向轮步兵 FreeRTOS 控制框架至达妙 `CtrBoard-H7`（`STM32H7`），写入 `firmware/` 并完成实机联调
-  - [ ] **阶段 6**：收集实机 VOFA+ 实验波形，对齐 MuJoCo 仿真与 SolidWorks 有限元图表完成毕业论文撰写
+  - [x] **阶段 5（固件代码与编译/算法对拍已完成，待硬件到货后本地实机联调）**：完成达妙 `CtrBoard-H7 / DM-MC02`（`STM32H723VGT6`）CubeMX 6.19.0 工程与 FreeRTOS 5 任务、`User/` 下 21 个 C 模块编写；Keil5 AC6 全量编译 **`0 Error(s), 0 Warning(s)`**，C/Python 算法对拍完全对齐
+- **云端 / 后续待开展任务**：
+  - [ ] **实物加工（用户线下同步）**：拿 `cad/dxf/cnc_only/`、`cad/b1_housing/`、`cad/chassis/05_chassis_3d_print.stl` 下单 CNC/3D 打印与采购标准件
+  - [ ] **阶段 5 进阶（云端可推进）**：确定遥控器具体型号（ELRS CRSF / DR16 DBUS / 航模 SBUS）并完善 `bsp_rc.c`、扩展 VOFA+ 在线调参接收解析、简化线性 MPC 切换开关与桌面 C 单元测试
+  - [ ] **阶段 6（云端核心可推进）**：基于 `docs/01~05`、`docs/figures/01~16` 与 `firmware/wheel_legged_h7/User/` 架构整理毕业论文大纲、章节正文与实验对比模板；硬件到货后回本地按 [firmware/README.md](firmware/README.md) 第 3 节做 4 步实机联调与录波
+  - [ ] **可选仿真体验修复（云端可推进）**：修复 `sim/run_sim.py` 与 `scripts/04_jump_simulation.py` 桌面 viewer 在 Windows 下每步 `time.sleep(0.001)` 导致的 15 倍慢动作及提前关窗 `ValueError`
 
 ---
 
@@ -26,124 +28,114 @@
 ### 2.1 核心执行器、传感器与电源
 | 组件 | 最终型号与核心规格 | 机械与控制关键接口 |
 | :--- | :--- | :--- |
-| **髋关节电机 (×2)** | 达妙 `DM-J4310-2EC V1.2 (24V)` | `Ø57 × 46.0 mm`，`325 g`，减速比 `10:1`，24V 额定 **`3.5 N·m @ 120 rpm`**，硬件峰值 `12.5 N·m`，**软件限幅 `10.0 N·m`**，CAN MIT 模式 `1 Mbps`；定子 `6×M3 on PCD 50 mm`，输出法兰 `6×M3 on PCD 27 mm`（输出端比定子安装面凸出 `1.0 mm`） |
-| **轮毂电机 (×2)** | 大疆 `M3508 + C620`（**内伸布置**） | `Ø42 × 98 mm`，`365 g`，减速比 `3591/187 ≈ 19.2:1`，持续 **`3.0 N·m @ 469 rpm`**，空载 `482 rpm`，峰值 `4.5 N·m`；前端 `4×M4 on PCD 35 mm`（**螺孔限深 10 mm**，须用头高 `≤2.0 mm` 的 `M4×12` 超薄矮头内六角螺丝避让 `Ø30` 联轴器） |
-| **驱动轮与联轴器 (×2)** | 新版 `Ø100.00 × 36.07 mm` 实心承重轮 + 高强铝 `10 mm` 抱紧联轴器 | 轮重 `310 g` + 联轴器 `57 g` = **`367 g/侧`**；联轴器外露 `Ø30 × 22 mm`，轮心距内端面 `18.0 mm`，全套真实转动惯量 `I_wheel_tire = 0.000462141 kg·m²`，真实轮距 **`299.75 mm`** |
-| **主控与电池** | 达妙 `CtrBoard-H7` + 亿纬 `6S 5000mAh 21700-50PL` | 主控 `56 × 40 mm`（`4×M2` 孔距 `36 × 36 mm`，`40 g`，板载 `BMI088` IMU + 双路 FDCAN）；电池 `75 × 66 × 44 mm`，`480 g` |
+| **髋关节电机 (×2)** | 达妙 `DM-J4310-2EC V1.2 (24V)` | `Ø57 × 46.0 mm`，`325 g`，减速比 `10:1`，24V 额定 **`3.5 N·m @ 120 rpm`**，硬件峰值 `12.5 N·m`，**软件限幅 `10.0 N·m`**，CAN MIT 模式 `1 Mbps`；输出端比定子面凸出 `1.0 mm` |
+| **轮毂电机 (×2)** | 大疆 `M3508 + C620`（**内伸布置**） | `Ø42 × 98 mm`，`365 g`，减速比 `3591/187 ≈ 19.2:1`，持续 **`3.0 N·m @ 469 rpm`**，峰值 `4.5 N·m`；前端 `4×M4 on PCD 35 mm`（螺孔限深 10 mm，须用矮头 `M4×12` 避让联轴器） |
+| **驱动轮与联轴器 (×2)** | 新版 `Ø100.00 × 36.07 mm` 实心承重轮 + 高强铝 `10 mm` 抱紧联轴器 | 轮 `310 g` + 联轴器 `57 g` = **`367 g/侧`**；真实惯量 `I_wheel_tire = 0.000462141 kg·m²`，真实轮距 **`299.75 mm`** |
+| **主控与电池** | 达妙 `CtrBoard-H7` (`DM-MC02`) + 亿纬 `6S 5000mAh 21700-50PL` | `STM32H723VGT6`，`56 × 40 mm`（`4×M2` 孔距 `36 × 36 mm`，板载 `BMI088` + 双路 FDCAN）；电池 `75 × 66 × 44 mm`，`480 g` |
 
 ### 2.2 加工件与铰点标准件定稿
-- **腿部四连杆（CNC 实心板材）**：
-  - `01_thigh_L2_140mm`（$L_2 = 140.0\text{ mm}$）、`02_shank_CE_172.5mm`（$L_1 = 138.5, L_{23} = 34.0\text{ mm}$，C 孔已扩至 **`Ø26.5 mm`** 避让 M3508 `Ø26.0×1.5 mm` 定位止口）、`03_aux_link_L3_144.5mm`（$L_3 = 144.5\text{ mm}$）；
-  - 统一材质 **`5.0 mm` 全碳 T300 0/90° 均衡铺层实心碳纤维板（严禁玻纤夹心、全部取消减重槽）**；6 处铰点统一 **`Ø10.0 H7`** 孔口微倒角 `0.2 mm`。
-- **机身侧板与中框**：
-  - `04_chassis_side_plate`（**`5.0 mm` 黑色 FR4 玻纤板** ×2）：B1 座 `4×Ø4.2 + Ø8.2` 全满厚直通孔群 + 双 M4 硬限位孔（`30°` 开机归零与 `65°` 防死点）；
-  - `05_chassis_3d_print`（**PETG 或 PLA-CF 3D 打印**左右敞开轻量化中框）：与 4 根 `Ø8 × 180 mm` 铝合金对锁柱协同抗扭；内带 `B1` 背板 `8 mm` 避让浅槽、`C620` 挡边出线缺口及后壁两处 `Ø5.0 mm` C620 长线穿孔（`Y=40.8 mm, Z=±63.5 mm`）。
-- **B1 支撑组件与全自润滑衬套**：
-  - `06_b1_housing_6061`（`6061-T6` 铝座 `Ø34×9.0` 底法兰 + `Ø24×4.0` 顶筒，总厚 `13.0 mm`，`4×M4` 攻通孔深 `9.0 mm`）+ `07_b1_backing_plate_304`（`2.0 mm` 304 不锈钢内侧防蠕变背板）；
-  - **全铰点衬套**：`SF-1 0805` 直筒 + `SF-1F 0806` 法兰衬套（`1.0 mm` 一体法兰充当 `01/02/03` 错层间隙），配合 **`Ø8 f7` 精磨阶梯轴肩螺栓**（$R_a \le 0.4\,\mu\text{m}$，$\text{HRC}\ge 35$）与不锈钢调隙垫片留 **`0.1~0.2 mm`** 轴向游隙。
-  - **DM4310 输出法兰铝垫盘**：**`Ø35 × 6.0 mm`**（内孔 `Ø16`，`6×Ø3.2 on PCD 27 mm`），贴合凸出 `1.0 mm` 的 DM4310 输出法兰并保证主动臂距侧板外表面精确 `2.0 mm`。
-- **CNC 直接下单文件包**：位于 `cad/dxf/cnc_only/`（共 5 个 R12 DXF，已自动剥离 `REFERENCE` 参考图层防误切）。
+- **腿部四连杆（5.0 mm T300 实心碳纤维板，严禁开减重槽）**：`01_thigh_L2_140mm`、`02_shank_CE_172.5mm`（C 孔已扩至 **`Ø26.5 mm`**）、`03_aux_link_L3_144.5mm`；6 处铰点 `Ø10.0 H7`。
+- **侧板与中框**：`04_chassis_side_plate`（`5.0 mm` FR4 ×2，含双 M4 `30°/65°` 硬限位孔）+ `05_chassis_3d_print`（3D 打印左右敞开轻量化中框 + 4×`Ø8×180` 对锁柱，含 C620 出线缺口与后壁 `Ø5.0 mm` 穿线孔）。
+- **B1 组件、衬套与垫盘**：`06_b1_housing_6061` + `07_b1_backing_plate_304` + `SF-1 0805 / SF-1F 0806` + `Ø8 f7` 轴肩螺栓；DM4310 垫盘定稿 **`Ø35 × 6.0 mm`**；CNC 下单包位于 `cad/dxf/cnc_only/`（5 个纯加工 R12 DXF）。
 
 ---
 
 ## 3. 已明确否决与废弃的旧方案（切勿回退）
 
-以下设计均经过定量力学计算或 SolidWorks 干涉复核证实不可行，后续工作**绝不能回退或混用**：
-1. ❌ **碳板开减重槽**：仅省 `49.4 g`，却损失 `31%~39%` 面外/抗扭刚度并增加分层风险。
-2. ❌ **微型滚珠轴承（`F686ZZ` / `F688ZZ` / `698ZZ`）**：静载荷 `442~910 N`，远低于四连杆杠杆放大后极端铰点载荷（`928~1117 N`，B 外侧偏心载荷 `1624 N`），必发生布氏压痕。
-3. ❌ **B2 单 M8 螺栓 + 隔套方案** 与 **FR4 内侧 M4 90° 沉头孔**：FR4 蠕变易致端面分离，沉头后剩余壁厚不足产生胀裂分力。
-4. ❌ **单片普通 `DIN 2093 M4` 小碟簧**：压平弹力仅 `270~400 N`，在 `2250 N` 螺栓预紧力下直接压平失效。
-5. ❌ **`7.0 mm` DM4310 垫盘** 与 **`Ø23.0 mm` 小腿 C 孔**：SolidWorks V1 实测分别嵌入 DM4310 法兰 `436~454 mm³` 和碰撞 M3508 `Ø26` 止口 `220.8 mm³`，已终修订为 **`6.0 mm` 垫盘** 与 **`Ø26.5 mm` C 孔**。
-6. ❌ **在 SolidWorks 中直接镜像 `M3508` 实体**（带长线缆导致边界框偏移）、**3D 打印机架左右 4mm 塑料侧壁**、以及 **`01/03` 连杆同层共面**。
+1. ❌ **碳板开减重槽**（仅省 `49.4 g`，刚度降 `31%~39%`）。
+2. ❌ **微型滚珠轴承（`F686ZZ/F688ZZ/698ZZ`）**（静载不足，极端铰点载荷 `928~1624 N` 下必压痕）。
+3. ❌ **B2 单 M8 螺栓 + 隔套** 与 **FR4 内侧 M4 90° 沉头孔**。
+4. ❌ **单片普通 `DIN 2093 M4` 小碟簧**（在 2250 N 预紧下直接压平失效）。
+5. ❌ **`7.0 mm` DM4310 垫盘** 与 **`Ø23.0 mm` 小腿 C 孔**（V1 实测干涉，已修订为 `6.0 mm` 与 `Ø26.5 mm`）。
+6. ❌ **SW 镜像 `M3508` 实体**、**3D 打印左右塑料侧壁**、**`01/03` 连杆同层共面**。
 
 ---
 
-## 4. 阶段 4 校准参数表、STM32 增益数组与仿真基线
+## 4. 阶段 4 校准参数表、STM32 增益与仿真基线
 
-### 4.1 真实惯量与几何参数（`control/robot_params.py` 现值）
+### 4.1 真实惯量与几何参数（`control/robot_params.py` & `User/algorithm/robot_params.h`）
 | 参数名 | 校准后数值 | 物理含义与来源 |
 | :--- | :---: | :--- |
-| `M_body` | **`2.497 kg`** | SolidWorks V2 45° 上层机身实测 `2.49691 kg`（含 6 片碳板连杆） |
-| `m_wheel_motor` | **`0.365 kg`** | 不旋转的 M3508 定子本体（仅计入平动质量，不计轮胎惯量） |
-| `m_wheel_tire` | **`0.367 kg`** | 旋转轮组件（`Wheel_100mm 0.310 kg` + `Coupler_10mm 0.057 kg`） |
-| `I_wheel_tire_sw` | **`0.000462141 kg·m²`** | SW V2 实测单套旋转轮组件绕轮轴转动惯量 |
-| `m_wheel_rotor_reflected_I` | **`0.0018 kg·m²`** | M3508 内部高速转子经 `19.2:1` 减速器折算至轮轴的等效惯量估算 |
-| `r_wheel` | **`0.050 m`** | 新版 `Ø100.00 mm` 实心承重轮半径 |
-| `D_track` | **`0.29975 m`** | SW V2 实测左右驱动轮真实中心距（`299.75369 mm`） |
-| `z_com_offset` | **`-0.00206 m`** | SW V2 实测上层机身质心相对髋轴垂向偏置（`-2.06 mm`） |
-| `Jp` / `Jy` / `Jx` | **`0.01042` / `0.01768` / `0.01667 kg·m²`** | SW V2 质心处惯性张量 `Lzz`（俯仰）、`Lyy`（偏航）、`Lxx`（横滚） |
+| `M_body` | **`2.497 kg`** | SolidWorks V2 45° 上层机身实测 `2.49691 kg` |
+| `m_wheel_motor` / `m_wheel_tire` | **`0.365` / `0.367 kg`** | M3508 定子（仅平动）+ 旋转轮/联轴器组件（`m_wheel = 0.732 kg`） |
+| `I_wheel_tire_sw` / `rotor` | **`0.000462141` / `0.0018 kg·m²`** | SW 实测轮端惯量 + 19.2:1 折算转子惯量估算 |
+| `r_wheel` / `D_track` | **`0.050 m`** / **`0.29975 m`** | Ø100 mm 轮半径 / SW V2 真实轮距 |
+| `z_com_offset` | **`-0.00206 m`** | SW V2 机身质心相对髋轴垂向偏置 |
+| `Jp` / `Jy` / `Jx` | **`0.01042` / `0.01768` / `0.01667 kg·m²`** | SW V2 `Lzz`（俯仰）/ `Lyy`（偏航）/ `Lxx`（横滚） |
 
-### 4.2 最终版 STM32H7 变腿长 LQR 多项式增益数组（直接移植使用）
-由 [scripts/02_lqr_design.py](scripts/02_lqr_design.py) 基于上述参数求解（$L_{\text{eff}} \in [0.15, 0.25]\text{ m}$，最大拟合相对误差 **`0.0033%`**）：
+### 4.2 最终版 STM32H7 变腿长 LQR 多项式增益数组（已内置 `User/algorithm/lqr_vmc.c`）
+由 [scripts/02_lqr_design.py](scripts/02_lqr_design.py) 求解（$L_{\text{eff}} \in [0.15, 0.25]\text{ m}$，最大拟合相对误差 **`0.0033%`**）：
+- `k1`: `{  0.000000f,   0.000000f,   0.000000f, -0.577350f }` (`x`)
+- `k2`: `{ 11.920486f,  -9.594369f,   2.693402f, -1.945108f }` (`dx`)
+- `k3`: `{-36.255256f,  31.981801f, -16.741498f, -5.031601f }` (`pitch`)
+- `k4`: `{  4.087064f,  -4.473356f,  -1.014438f, -0.887830f }` (`dpitch`)
+- `k5`: `{  0.000000f,   0.000000f,   0.000000f,  1.154701f }` (`yaw`)
+- `k6`: `{  0.000000f,   0.000000f,   0.000000f,  0.449227f }` (`dyaw`)
 
-```c
-// 运行时等效倒立摆摆长：
-// float L_eff = 0.5f * (H_L + H_R) - 0.00206f;  // 钳位至 [0.15f, 0.25f]
-// 增益调度多项式: k_j(L) = c0*L^3 + c1*L^2 + c2*L + c3
-// 状态向量误差: e = [x - x_ref, dx - v_ref, pitch, dpitch, yaw_err, dyaw - dyaw_ref]^T
-// 轮端输出: T_bal = -(k0*e[0] + k1*e[1] + k2*e[2] + k3*e[3]), T_diff = k4*e[4] + k5*e[5]
-//           tau_wheel_L = T_bal + T_diff, tau_wheel_R = T_bal - T_diff
-const float LQR_POLY_COEFFS[6][4] = {
-    {   -0.000000f,     0.000000f,    -0.000000f,    -0.577350f}, // k1 (x)
-    {   11.920486f,    -9.594369f,     2.693402f,    -1.945108f}, // k2 (dx)
-    {  -36.255256f,    31.981801f,   -16.741498f,    -5.031601f}, // k3 (pitch)
-    {    4.087064f,    -4.473356f,    -1.014438f,    -0.887830f}, // k4 (dpitch)
-    {    0.000000f,    -0.000000f,     0.000000f,     1.154701f}, // k5 (yaw)
-    {    0.000000f,    -0.000000f,     0.000000f,     0.449227f}, // k6 (dyaw)
-};
-```
-
-### 4.3 阶段 4 实测验证基线（均已完成回归验证，退出码 `0`）
-- **SW V2 零干涉与 250 N FEA**：30°/45°/65° 自制件干涉数为 **0**；小腿 250 N 远程载荷峰值 von Mises 应力 **`268.985 MPa`**（安全系数 **`1.784`**），最大合位移 `8.820 mm`。
-- **16s MuJoCo 综合闭环**：初始闭环误差 `2.776e-17 m`，全程最大闭环误差 `0.0162 mm`；稳态 `|Pitch|=0.032°`、`+12 N` 冲击最大 `6.370°`、3.2 cm 单侧减速带 `|Roll|=0.245°`（解耦 VMC 将横滚降幅达 **`86.4%`**）；轮/髋峰值力矩 `0.747 / 3.105 N·m`。
-- **原地跳跃越障**：轮底最高离地净高 **`78.80 mm`**，全程 `|Pitch| <= 0.873°`，落地稳态 `0.040°`。
-- **`+203 g` 紧固件加压鲁棒性**：直接使用 `2.497 kg` 标称增益控制加重至 `2.70 kg` 的 MuJoCo 实机，全程稳态 `0.033°`、冲击 `6.000°`、减速带 `|Roll|=0.254°`，不重新调参即可稳定兼容装机增重。
+### 4.3 阶段 4 仿真回归基线
+- **SW V2 零干涉与 FEA**：自制件干涉 `0`；小腿 250 N 峰值 von Mises 应力 **`268.985 MPa`**（安全系数 **`1.784`**），最大合位移 `8.820 mm`。
+- **16s MuJoCo 综合闭环**：稳态 `|Pitch|=0.032°`，`+12 N` 冲击 `6.370°`，3.2 cm 单侧减速带 `|Roll|=0.245°`（解耦 VMC 降幅 `86.4%`）；轮/髋峰值力矩 `0.747 / 3.105 N·m`。
+- **原地跳跃与加压鲁棒**：轮底离地 **`78.80 mm`**；机身加压 `+203 g` 至 `2.70 kg` 不调参仍稳态 `0.033°`。
 
 ---
 
-## 5. 仓库关键文件索引与“未入 Git 本地资产”提醒
+## 5. 阶段 5 STM32H723 固件交付基线（达妙 `CtrBoard-H7 / DM-MC02`）
 
-### 5.1 仓库内核心文件地图
-- **控制算法真源**：`control/robot_params.py`、`control/kinematics.py`、`control/lqr_vmc_controller.py`、`control/mpc_controller.py`
-- **MuJoCo 仿真**：`sim/generate_mjcf.py`、`sim/wheel_legged.xml`、`sim/run_sim.py`、`scripts/03_mpc_vs_lqr_mujoco.py`、`scripts/04_jump_simulation.py`
-- **结构与 CAD 生成**：`scripts/05_generate_cad_dxf.py`、`scripts/06_generate_chassis_cad.py`、`scripts/07_structural_and_load_analysis.py`、`scripts/08_bushing_and_b1_deep_verification.py`、`scripts/09_generate_b1_housing_cad.py`
-- **加工图纸**：`cad/dxf/cnc_only/`、`cad/b1_housing/`、`cad/chassis/`
-- **技术报告与论文图表**：`docs/01~05` 系列报告及 `docs/figures/01~16` 全套高清配图
-- **固件占位目录**：`firmware/README.md`（阶段 5 由此展开）
+### 5.1 硬件、时钟与关键引脚配置（`firmware/wheel_legged_h7/wheel_legged_h7.ioc`）
+- **MCU 与核心选项**：`STM32H723VGT6`（LQFP100, `LDO + VOS0`），HSE **`24 MHz`**（LSE 关闭以释放 `PC14/PC15`），**`SYSCLK = 480 MHz`**、**`HCLK = 240 MHz`**、`APB1~4 = 120 MHz`、`Timer = 240 MHz`、`FDCAN / SPI2 = 80 MHz`、`USB = HSI48 (48 MHz)`、`ADC = per_ck / 4 (16 MHz)`、`HAL Timebase = TIM6`。
+- **内存与缓存**：`CPU ICache = Enabled`、`CPU DCache = Disabled`（根除 DMA 缓存脏数据问题）；Keil5 **`IRAM1 = 0x24000000, Size = 0x50000` (320 KiB AXI SRAM)**（保证 `DMA1` 可访问全量全局缓冲区）；`PC2_C`（`stm32h7xx_hal_msp.c`）与 `PC3_C`（`gpio.c`）SYSCFG 模拟开关均已闭合。
 
-### 5.2 仅存在用户本地电脑、未上传至 GitHub 的重要资产
-> ⚠️ **云端接手时特别注意**：以下三类目录受 `.gitignore` 限制或位于仓库外部，**未推送到 GitHub**：
-1. `cad/step/` 与 `cad/sw_project/`（外购件官方 STEP 与 SolidWorks `.SLDPRT`/`.SLDASM` 工程）——阶段 3/4 已完成闭环，一般不再需要修改；
-2. **用户已有参考工程：`d:\desktop\ggg\Quanxiang_6_3(1)`**（RoboMaster 全向轮步兵 STM32 代码）——阶段 5 移植固件的底层 BSP/CAN/IMU/FreeRTOS 代码模板位于这里。**如在云端开发阶段 5，须请用户先将该工程源码（或仅保留 `Src/Inc/Drivers/Middlewares` 核心代码与 `.ioc`，剔除 `Build/`、`Debug/`、`*.o` 编译中间产物）上传至一个临时/辅助位置或直接贴给云端。**
+| 功能模块 | 外设 | 物理引脚 | 关键配置参数 |
+| :--- | :--- | :--- | :--- |
+| **可控电源** | `GPIO_Output` | `PC14`, `PC13`, `PC15` | `POWER_24V_1`, `POWER_24V_2`, `POWER_5V` 初始 `High` |
+| **轮毂电机 (×2)** | **`FDCAN1`** | `PD0 (RX)`, `PD1 (TX)` | Classic 1 Mbps (`Offset=0`), M3508+C620 (`TX 0x200`, `RX 0x201/0x202`) |
+| **髋关节电机 (×2)** | **`FDCAN2`** | `PB5 (RX)`, `PB6 (TX)` | Classic 1 Mbps (**`Offset=256`**), DM-J4310 V1.2 MIT (`TX 0x01/0x02`, `RX 0x11/0x12`) |
+| **板载 IMU** | **`SPI2` + `TIM3_CH4`** | `PB13/PC1/PC2_C`, `CS: PC0/PC3_C`, `PB1` | 5.0 MHz Mode 3 (±6g / ±2000 dps)；`TIM3_CH4` 1 kHz 默认 `Pulse=0`（保护关断 24V 加热） |
+| **遥控接收（预留）** | **`UART5`** | `PD2 (RX)`, `PC12 (TX)` | `100000 bps 9E1` + `DMA1_Stream0 (Circular)` + IDLE 中断（支持 DBUS/SBUS 切换） |
+| **双路 VOFA+** | `USB_OTG_HS` + `USART1` | `PA11/PA12` + `PA9/PA10` | USB CDC VCP + `921600 bps 8N1` DMA (`Stream1/2`)，100 Hz JustFloat 16 通道 |
+| **电压 / 蜂鸣 / 按键** | `ADC1` / `TIM12_CH2` / `GPIO` | `PA5` / `PB15` / `PA15` | 16-bit DMA Circular（已禁 HT/TC/ADC 中断）/ 2 kHz PWM / 上拉输入 `KEY` |
+
+### 5.2 FreeRTOS 5 任务分配（CMSIS-RTOS v2，`HEAP = 65536`）
+1. **`INS_Task`**（`1000 Hz`, `osPriorityRealtime`, 1024 W）：BMI088 SPI2 读取 → 安装矩阵旋转 → 前 1500 拍静止零偏标定与重力对齐 → Mahony 滤波（含过载降权）→ 写入 `g_imu_snap` → **`xTaskNotifyGive(RobotCtrl_TaskHandle)`**。
+2. **`RobotCtrl_Task`**（`1000 Hz`, `osPriorityHigh`, 1536 W）：由 `INS_Task` 链式唤醒（`3 ms` 超时兜底，开机前 `1500 ms` 豁免等待 BMI088 初始化）→ 整机状态机 `robot_fsm_step`（`INIT -> SAFE_DISARMED <-> CALIB_ZERO -> SOFT_STANDUP -> BALANCE_RUN <-> JUMP_SEQ` / `FAULT_ESTOP`）→ 同步下发 `FDCAN1/2`。
+3. **`Safety_Cmd_Task`**（`200 Hz`, `osPriorityAboveNormal`, 512 W）：`UART5` 遥控平滑 + `PA15` 按键消抖 + 6 节点离线看门狗 + `|Pitch|>40° / |Roll|>35°` 倾倒与 `<19.8 V` 欠压联锁。
+4. **`Telemetry_Task`**（`100 Hz`, `osPriorityNormal`, 1024 W）：**首行显式调用 `MX_USB_DEVICE_Init()`**，输出 16 通道 VOFA+ JustFloat。
+5. **`UI_Buzzer_Task`**（`20 Hz`, `osPriorityLow`, 256 W）：开机音/标零双短鸣/急停低电报警 + 各任务堆栈水位采样。
+
+### 5.3 `User/` 模块树（21 个 `.c` 文件 + 配套 `.h`）
+- `User/algorithm/`：`robot_params.h`、`four_bar_kinematics.c/.h`、`lqr_vmc.c/.h`、`mahony_ahrs.c/.h`、`jump_fsm.c/.h`
+- `User/bsp/`：`bsp_dwt.c/.h`、`bsp_fdcan.c/.h`、`bsp_bmi088.c/.h`、`bsp_rc.c/.h`、`bsp_adc.c/.h`、`bsp_buzzer.c/.h`、`bsp_vofa.c/.h`
+- `User/devices/`：`motor_m3508.c/.h`、`motor_dm4310.c/.h`
+- `User/modules/`：`offline_detect.c/.h`、`robot_shared.c/.h`、`robot_fsm.c/.h`
+- `User/tasks/`：`ins_task.c`、`robot_ctrl_task.c`、`safety_cmd_task.c`、`telemetry_task.c`、`ui_buzzer_task.c`
+
+### 5.4 编译与算法对拍实测结果 & 关键防坑记录
+- **Keil5 编译**：`Arm Compiler 6.10.1` 全量重编译 **`0 Error(s), 0 Warning(s)`**；**`Code=89520, RO-data=1204, RW-data=296, ZI-data=82576`**（Flash ~8.7%，AXI SRAM ~25.3%）。
+- **C vs Python 对拍**（`gcc -std=c11 -Wall -Wextra -Werror`）：`four_bar_fk` `dH <= 7.72e-8 m`，雅可比（步长 `1e-3f`）`dJ <= 4.93e-5 m/rad`，`LQR` 增益差 `4.80e-7`，悬停/巡航力矩差 `1.24e-4 N·m`，Mahony 前倾 `10°` 符号精度 `0.0000°`。
+- **已修复防坑点**：
+  1. `bsp_rc.c`：`UART5_RX` 为 `DMA_CIRCULAR`，已改用 `s_rc_last_pos` 环形增量拷贝，仅在出错回调重启 DMA；
+  2. `bsp_adc.c`：已关闭 `DMA1_Stream3` HT/TC 与 `ADC_IRQn` 中断防 50 kHz 中断风暴；
+  3. `bsp_vofa.c`：USB CDC 发送前已校验 `hUsbDeviceHS.dev_state == USBD_STATE_CONFIGURED && hUsbDeviceHS.pClassData != NULL`；
+  4. `robot_ctrl_task.c`：开机前 `1500 ms` 豁免 `FAULT_CTRL_TIMEOUT`，兼容 BMI088 最多 5 次初始化重试；
+  5. **若在本地重跑 CubeMX**：须保留 `Middlewares/FreeRTOS` 下的 `GCC/ARM_CM4F/port.c`（兼容 AC6）以及 Keil `IRAM1=0x24000000`。
 
 ---
 
-## 6. 阶段 5（STM32H7 实机固件）与阶段 6 执行指南
+## 6. 未入 Git 本地资产 & 云端工作边界
 
-### 6.1 推荐 `firmware/` 架构与四任务划分（达妙 `CtrBoard-H7` + FreeRTOS）
-1. **`INS_Task`（`1 kHz`）**：读取板载 `BMI088` 加速度计/陀螺仪 + 温控/校准补偿，运行 Mahony/EKF 解算 `Pitch`、`Roll`、`Yaw` 及各自角速度（注意严格对齐 `robot_params.py` 中的正方向定义：前倾 `Pitch > 0`、左转 `Yaw > 0`、左高右低 `Roll > 0`）。
-2. **`Leg_VMC_Task`（`500 Hz ~ 1 kHz`）**：通过 `FDCAN2`（1 Mbps）控制 2 颗 `DM-J4310-2EC V1.2`（MIT 纯力矩/阻尼模式 `kp=0, kd=0` 或极小阻尼）：
-   - 实现四连杆正运动学 `four_bar_fk(theta1)` 与垂向雅可比 `four_bar_jacobian(theta1)`（公式严格与 [control/kinematics.py](control/kinematics.py) 逐项一致）；
-   - 实现平均腿长 + Roll 解耦 VMC 主动悬挂（`kp_leg=600, kd_leg=45, kp_roll=260, kd_roll=24`）及 `0.5 * M_body * g` 重力前馈；
-   - **开机标零流程**：上电失能状态下引导手压双腿至后方 **`30°` 硬限位** 触发物理定位（按按钮或自动识别持续堵靠），写入偏置使其精确对应 $\theta_1 = 30^\circ$，随后使能 MIT 模式平滑抬起至 `H = 0.20 m`；
-   - **保护限幅**：软件力矩限幅 **`±10.0 N·m`**（严禁超过），落地瞬间开启高阻尼柔顺缓冲以保护内部跨距仅 `7.50 mm` 的 M3508 内部轴承。
-3. **`Balance_Task`（`1 kHz`）**：通过 `FDCAN1`（1 Mbps）读取 C620 反馈（转速折算轮前进速度与位移 `x`）并发送电流控制指令（20 A 对应 `±16384`，扭矩极限 `±4.5 N·m` 对应电流反算）：
-   - 运行 4.2 节 `LQR_POLY_COEFFS[6][4]` 变腿长查表控制，**严禁在行进（`|v_ref| > 0`）时对绝对位移 `x` 施加刚性拉回**（巡航时置 `e_x = 0`）；
-   - 预留可选开关接入 `LinearMPC` 简化 QP 或前馈切换接口。
-4. **`Cmd_Detect_Task`（`100~200 Hz`）**：
-   - 解析遥控器 DBUS / 串口协议，通过 USB CDC 或 UART 输出 **VOFA+ JustFloat** 波形（`pitch, roll, dx, H_L, H_R, tau_wL, tau_wR, tau_hL, tau_hR`）；
-   - **强制安全急停联锁**：遥控器掉线、电机 CAN 丢包超时（DM4310 或 C620）、或 **`|Pitch| > 40°`** 时立即向所有电机发送 `0` 力矩/失能指令。
+以下目录/文件受 `.gitignore` 忽略或位于工作区外，**不在 GitHub 仓库中**：
+1. `cad/step/`、`cad/sw_project/`（外购件官方 STEP 与 SolidWorks 原生装配，阶段 3/4 已闭环定稿）；
+2. `firmware/*/MDK-ARM/wheel_legged_h7/`、`*.axf`、`*.o`、`*.hex`、`*.uvoptx`、`*.uvguix.*`、`*.log`（Keil 编译产物，可在本地一键重建）；
+3. 用户早期参考旧步兵工程 `d:\desktop\ggg\Quanxiang_6_3(1)`（阶段 5 已完成架构与算法重写移植，云端已不再依赖该旧工程）。
 
-### 6.2 实机联调四步安全流程（硬件到货后）
-1. **台架架空测试**：测电源极性/急停开关、CAN1/CAN2 通信帧率、电机正反转极性匹配、手压 `30°` 机械限位标零与空载升降腿；
-2. **吊绳保护静态站立**：开启 VMC + LQR 原地直立与轻推抗扰；
-3. **地面低速巡航与单侧过障**：验证前进/转向 `e_x = 0` 巡航切换及解耦 VMC 抑制侧倾效果；
-4. **受控小跳与 VOFA+ 录波**：验证腾空收腿与落地阻尼缓冲（同时留存波形作为阶段 6 毕业论文实验对比章节素材）。
+**云端能做 vs 本地来做**：
+- **云端可直接完成**：遥控协议最终适配（如 ELRS CRSF）、VOFA+ 调参解析、线性 MPC C 语言移植/桌面单测、MuJoCo viewer 同步修复、阶段 6 毕业论文正文与图表整理。
+- **须回本地进行**：用 Keil5/ST-Link 烧录并按 [firmware/README.md](firmware/README.md) 第 3 节执行四步实机台架联调（先在 `robot_params.h` 核对 `BMI088_BOARD_SPIN_MATRIX`、`SIGN_WHEEL_L/R`、`SIGN_HIP_L/R` 与 `VBAT_DIVIDER_RATIO`）。
 
 ---
 
-## 7. 协作与工程原则约束（所有会话均须遵守）
+## 7. 协作与工程原则约束
 
-1. **语言规范**：所有解释、代码注释、文档、计划及报错分析一律使用**简体中文**（专有名词、代码标识符、命令行保留英文原文）。
-2. **绝对诚实与实跑验证**：严禁在未经实际编译/运行输出验证的情况下声称参数准确或测试通过；严禁将未公开的 `M3508` 内部轴承假设值当作官方参数，亦不可把理论 `Archard` 磨损估算当作实际寿命保证。
-3. **固件架构聚焦**：阶段 5 只在确定硬件配置下编写清晰、低耦合、高可靠性的 C99/C11 模块化代码，避免为了凑架构增加无谓抽象层。
+1. **语言规范**：所有回复、代码注释、文档与计划一律使用**简体中文**（专有名词、路径、代码标识符与命令行保留英文）。
+2. **绝对诚实与实跑验证**：未经实际运行/编译验证绝不虚报结果；严禁把未公开的 M3508 内部轴承估算当官方参数，或把理论 Archard 磨损估算当实际寿命保证。
+3. **固件聚焦原则**：保持当前 `User/` 模块的清晰低耦合 C11 架构，避免无谓抽象。

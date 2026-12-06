@@ -84,3 +84,23 @@ cad/sw_project/
 *.SLDPRT
 *.SLDASM
 *.SLDDRW
+
+# Keil5 MDK-ARM build artifacts (keep .ioc and .uvprojx tracked)
+firmware/*/MDK-ARM/wheel_legged_h7/
+firmware/*/MDK-ARM/DebugConfig/
+firmware/*/MDK-ARM/RTE/
+*.axf
+*.crf
+*.d
+*.dep
+*.htm
+*.lnp
+*.lst
+*.map
+*.sct
+*.scvd
+*.uvguix.*
+*.uvoptx
+*.iex
+.mxproject
+firmware/*/MDK-ARM/*.bat

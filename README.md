@@ -26,7 +26,8 @@ wheel-legged-robot/
 │   ├── b1_housing/                 # B1 6061 铝座与 304 背板 .step 实体
 │   └── chassis/                    # 3D 打印左右敞开轻量化中框 .step / .stl
 ├── firmware/
-│   └── README.md                   # STM32H7 + FreeRTOS 固件（阶段 5）
+│   ├── README.md                   # STM32H7 固件说明、VOFA+ 16 通道与台架联调清单
+│   └── wheel_legged_h7/            # CubeMX + FreeRTOS + Keil5 AC6 完整工程（含 User/ 控制源码）
 ├── scripts/
 │   ├── README.md
 │   ├── 01_four_bar_analysis.py     # 四连杆运动学、雅可比与 DM4310 扭矩校核
@@ -90,5 +91,5 @@ pip install -r requirements.txt
 - [x] **阶段 2 进阶**：实现带约束线性 MPC 对比实验与原地跳跃仿真（离地间隙 `80.58 mm`，落地稳态 `0.026°`）
 - [x] **阶段 3**：完成 SolidWorks 3D 建模（机身 3D 打印 + 5mm 实心碳板/FR4 + B1 铝座/背板）、全行程零干涉验证与 250 N 小腿有限元复核
 - [x] **阶段 4**：完成 SolidWorks V2 真实质量/质心/惯量（`M_body=2.497 kg`, `Jp=0.01042 kg·m²`, `I_wheel_tire=0.000462 kg·m²`）回代、LQR/MPC 全量重整定（拟合误差 `0.0033%`，跳高 `78.80 mm`）与 `+203 g` 鲁棒性验证，输出最终 STM32 C 数组
-- [ ] **阶段 5**：移植 RM 全向轮步兵 FreeRTOS 框架至达妙 STM32H7，完成实机联调
+- [x] **阶段 5（代码开发与编译验证）**：完成达妙 `CtrBoard-H7`（`STM32H723VGT6`）CubeMX + FreeRTOS 5 任务架构与 `User/` 21 个 C 模块编写，Keil5 AC6 `0 Error, 0 Warning`（`Code=89,520 B, RW+ZI=82,872 B`），C/Python 算法对拍误差 `<= 1.24e-4 N·m`（待硬件到货后实机联调）
 - [ ] **阶段 6**：整理实验对比波形（LQR vs MPC）与毕业论文撰写
